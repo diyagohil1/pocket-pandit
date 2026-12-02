@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diya's Tarot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Tiro+Devanagari+Sanskrit&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: devotional, warm, unhurried — a painted deck you turn one card at a time.
+IDEA: a Rajput miniature album: cream paper, crimson rules, gilt borders, each card a painted page.
+PICTURE: the large card itself, flipping from the Om back to its painted face, with the suit's cards in a strip below.
+COLOUR and TYPE: cream and beige paper, crimson, saffron, lotus pink, gilt khaki; Tiro Devanagari Sanskrit + Rozha One + Alegreya Sans.
+LAYOUT: card left, reading right on wide screens; stacked card, controls, reading on phones.
+*/
+:root{--ink:#2a1a10;--soft:#6a4a2a;--khaki:#8a6a3a;--pink:#c0476a;--crimson:#a3182f;--saffron:#c46f12;--paper:#f6eedc;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#ffffff;color:var(--ink);font:17px/1.6 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{padding:22px max(5vw,16px) 6px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font:400 clamp(30px,4.4vw,46px)/1.05 "Rozha One",serif;margin:0;text-wrap:balance}
+h1 span{font-family:"Tiro Devanagari Sanskrit",serif;color:var(--crimson);font-size:.8em;margin-left:.3em}
+.sub{color:var(--khaki);margin:0;font-size:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:14px auto 0;padding:0 max(5vw,16px)}
+.tabs button{font:500 15px "Alegreya Sans",sans-serif;padding:8px 16px;min-height:44px;border-radius:999px;border:1px solid #ebe3d6;background:#ffffff;color:var(--ink);cursor:pointer}
+.tabs button b{font:400 16px "Tiro Devanagari Sanskrit",serif;color:var(--crimson);margin-right:4px}
+.tabs button[aria-pressed=true]{background:var(--crimson);color:#fbf4e6;border-color:var(--crimson)}
+.tabs button[aria-pressed=true] b{color:#fbe3c4}
+.tabs small{font-size:13px;opacity:.75}
+main{max-width:1240px;margin:auto;padding:18px max(5vw,16px) 30px;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.scene{width:min(100%,420px);aspect-ratio:3/5;perspective:1600px}
+.flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,.7,.2,1)}
+.flip.show{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;box-shadow:0 22px 44px #2b1d1430,0 0 0 1px #2b1d1414}
+.face svg{display:block;width:100%;height:100%;border-radius:16px}
+.front{transform:rotateY(180deg)}
+.front .inner{width:100%;height:100%;transition:transform .6s ease}
+.front.rev .inner{transform:rotate(180deg)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ctrl button{font:500 15px "Alegreya Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid #ebe3d6;background:#ffffff;color:var(--ink);cursor:pointer}
+.ctrl button:hover,.tabs button:hover{border-color:var(--pink)}
+.ctrl .main{background:var(--crimson);color:#fbf4e6;border-color:var(--crimson);font-weight:700}
+.ctrl button[aria-pressed=true]{background:#f7dde3;border-color:var(--pink)}
+button:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+.read{padding-top:6px}
+.num{color:var(--pink);font:400 17px "Rozha One",serif;margin:0}
+.read h2{font:400 clamp(34px,4.4vw,52px)/1.1 "Tiro Devanagari Sanskrit","Rozha One",serif;margin:2px 0 4px;color:var(--ink);text-wrap:balance}
+.read h2 span{font:400 .62em "Rozha One",serif;color:var(--soft);margin-left:.25em}
+.world{color:var(--khaki);font-style:italic;margin:0 0 18px;font-size:18px}
+.tie{border-left:3px solid var(--saffron);padding:4px 0 4px 16px;margin:0 0 22px;max-width:62ch}
+.tie b{display:block;color:var(--saffron);font-size:14px;font-weight:700}
+.mean{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.mean div{background:#ffffff;border:1px solid #ebe3d6;box-shadow:0 4px 16px #2b1d140d;border-radius:14px;padding:14px 16px;transition:background .3s,border-color .3s}
+.mean h3{margin:0 0 4px;font:400 19px "Rozha One",serif}
+.mean p{margin:0;font-size:16px}
+.mean .on{background:#f7dde3;border-color:var(--pink)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:0;list-style:none}
+.keys li{font-size:14px;padding:3px 11px;border-radius:999px;background:#f3eee6}
+.strip{max-width:1240px;margin:0 auto 40px;padding:0 max(5vw,16px)}
+.strip h4{font:400 20px "Rozha One",serif;margin:0 0 10px}
+.row{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;scrollbar-color:#8a6a3a88 transparent}
+.thumb{flex:none;width:96px;scroll-snap-align:start;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font:13px/1.25 "Alegreya Sans",sans-serif;text-align:center}
+.thumb .t{display:block;width:96px;height:160px;border-radius:7px;box-shadow:0 6px 14px #2b1d1426;transition:transform .2s;background:#f4efe6}
+.thumb svg{display:block;width:96px;height:160px;border-radius:7px}
+.thumb:hover .t{transform:translateY(-4px)}
+.thumb[aria-current=true] .t{outline:2px solid var(--crimson);outline-offset:3px}
+.thumb span{display:block;margin-top:7px}
+.note{font-size:14px;color:var(--khaki);max-width:1240px;margin:0 auto 34px;padding:0 max(5vw,16px)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.scene{width:min(100%,360px)}}
+@media(max-width:600px){.mean{grid-template-columns:minmax(0,1fr)}header{padding-top:16px}}
+@media(prefers-reduced-motion:reduce){.flip,.front .inner{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<clipPath id="arch" clipPathUnits="userSpaceOnUse"><path d="M36 424V172C36 124 70 104 104 88C130 76 144 62 150 42C156 62 170 76 196 88C230 104 264 124 264 172V424Z"/></clipPath>
+<radialGradient id="gGlow"><stop offset="0" stop-color="#fff6e0"/><stop offset=".35" stop-color="#ffd58a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+<radialGradient id="gGlowW"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#eef2ff" stop-opacity=".7"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="gGlowP"><stop offset="0" stop-color="#ffe3ea"/><stop offset=".35" stop-color="#e99ab0" stop-opacity=".6"/><stop offset="1" stop-color="#e99ab0" stop-opacity="0"/></radialGradient>
+<radialGradient id="gVig" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#3a1a08" stop-opacity="0"/><stop offset="1" stop-color="#3a1a08" stop-opacity=".45"/></radialGradient>
+<filter id="grit" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .05  2.6 0 0 0 -1.25"/></filter>
+<pattern id="spandrel" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#ecdcb8"/><path d="M0 11Q5.5 5 11 11T22 11" fill="none" stroke="#bda877" stroke-width=".8" opacity=".7"/><g transform="translate(11 11)"><circle r="1.6" fill="#fff8ea"/><g fill="#e48aa4"><ellipse rx="1.6" ry="3.4" cy="-3.6"/><ellipse rx="1.6" ry="3.4" cy="3.6"/><ellipse rx="3.4" ry="1.6" cx="-3.6"/><ellipse rx="3.4" ry="1.6" cx="3.6"/></g><circle r="1.4" fill="#a3182f"/></g></pattern>
+<pattern id="border" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#bda877"/><path d="M8 2 L14 8 L8 14 L2 8Z" fill="#d8c69a"/><circle cx="8" cy="8" r="2" fill="#a3182f"/><circle cx="0" cy="0" r="1.5" fill="#a3182f"/><circle cx="16" cy="16" r="1.5" fill="#a3182f"/><circle cx="16" cy="0" r="1.5" fill="#a3182f"/><circle cx="0" cy="16" r="1.5" fill="#a3182f"/></pattern>
+<pattern id="tiles" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#efe0bd"/><path d="M10 0L20 10L10 20L0 10Z" fill="none" stroke="#c9a96a" stroke-width=".8"/><circle cx="10" cy="10" r="1.6" fill="#c8343c"/></pattern>
+<pattern id="carpet" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#a3242a"/><path d="M8 2L14 8L8 14L2 8Z" fill="#d8a24a"/><circle cx="8" cy="8" r="2" fill="#2a4a7a"/></pattern>
+<pattern id="jaali" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#c0442e"/><circle cx="6" cy="6" r="4" fill="none" stroke="#f0c070" stroke-width="1"/></pattern>
+</defs>
+</svg>
+
+<header>
+  <div>
+    <h1>Diya's Tarot <span>दिया</span></h1>
+    <p class="sub">Hindu deities in Rajput miniature style · 78 cards</p>
+  </div>
+  <p class="sub" id="count"></p>
+</header>
+
+<nav class="tabs" aria-label="Arcana and suits" id="tabs"></nav>
+
+<main>
+  <section class="stage">
+    <div class="scene"><div class="flip" id="flip">
+      <div class="face back" id="back"></div>
+      <div class="face front" id="front"><div class="inner" id="frontInner"></div></div>
+    </div></div>
+    <div class="ctrl">
+      <button id="prev" aria-label="Previous card">← Prev</button>
+      <button id="draw" class="main">Draw a card</button>
+      <button id="rev" aria-pressed="false">Reverse</button>
+      <button id="next" aria-label="Next card">Next →</button>
+    </div>
+  </section>
+  <section class="read" aria-live="polite">
+    <p class="num" id="num"></p>
+    <h2 id="title"></h2>
+    <p class="world" id="world"></p>
+    <p class="tie" id="tie"></p>
+    <div class="mean"><div id="upBox"><h3>Upright</h3><p id="up"></p></div><div id="rvBox"><h3>Reversed</h3><p id="rv"></p></div></div>
+    <ul class="keys" id="keys"></ul>
+  </section>
+</main>
+
+<section class="strip">
+  <h4 id="stripTitle">Cards</h4>
+  <div class="row" id="row"></div>
+</section>
+<p class="note">Suits: Triśūla, the trident (wands, fire) · Kalaśa, the sacred pot (cups, water) · Khaḍga, the sword (swords, air) · Mudrā, the coin (pentacles, earth). Use ← → keys to flip through.</p>
+<script>
+{
+const C={ink:'#0a0d1c',navy:'#101a3f',cream:'#f1e7d2',khaki:'#bda877',pink:'#e99ab0',crimson:'#a3182f',saffron:'#eb9a33',snow:'#f7f4ee'};
+const OL='#2a1608',GOLD='#e2b13c',GOLDL='#fff1bf',RED='#c8343c';
+const DEV="Tiro Devanagari Sanskrit,Rozha One,FreeSerif,serif";
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const f=n=>+(+n).toFixed(1);
+const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
+const toHex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const shade=(h,k)=>toHex(hx(h).map(v=>v*k));
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return toHex(A.map((v,i)=>v+(B[i]-v)*t))};
+const glow=(x,y,r,id='gGlow',o=1)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="url(#${id})" opacity="${o}"/>`;
+function stars(n,seed,y1=260,col='#fff6e0'){const r=rng(seed);let s='';for(let i=0;i<n;i++)s+=`<circle cx="${f(36+r()*228)}" cy="${f(40+r()*(y1-40))}" r="${f(.4+r()*1.1)}" fill="${col}" opacity="${f(.4+r()*.6)}"/>`;return s}
+function star8(x,y,R,col){let p='';for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,rr=i%2?R*.32:R*(i%4?.6:1);p+=`${f(x+Math.cos(a)*rr)},${f(y+Math.sin(a)*rr)} `}return `<polygon points="${p}" fill="${col}"/>`}
+const bird=(x,y,s,col=C.ink)=>`<path d="M${f(x-s)},${f(y)} Q${f(x-s*.5)},${f(y-s*.7)} ${f(x)},${f(y)} Q${f(x+s*.5)},${f(y-s*.7)} ${f(x+s)},${f(y)} Q${f(x+s*.5)},${f(y-s*.35)} ${f(x)},${f(y+s*.15)} Q${f(x-s*.5)},${f(y-s*.35)} ${f(x-s)},${f(y)}Z" fill="${col}"/>`;
+function birds(n,seed,x0,y0,x1,y1,s0=3,s1=6,col='#5a2a1a'){const r=rng(seed);let s='';for(let i=0;i<n;i++)s+=bird(x0+r()*(x1-x0),y0+r()*(y1-y0),s0+r()*(s1-s0),col);return s}
+const ln=(d,c,w,extra='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const limb=(d,c,w)=>ln(d,OL,w+1.8)+ln(d,c,w);
+const fill=(d,c,sw=1)=>`<path d="${d}" fill="${c}" stroke="${OL}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+const G=(t,inner)=>`<g transform="${t}">${inner}</g>`;
+
+/* ---------- backgrounds ---------- */
+function grad(y0,y1,c0,c1,n=14){let s='';const h=(y1-y0)/n;for(let i=0;i<n;i++)s+=`<rect x="26" y="${f(y0+h*i)}" width="248" height="${f(h+1)}" fill="${mix(c0,c1,i/(n-1))}"/>`;return s}
+const rect=(y0,y1,c)=>`<rect x="26" y="${y0}" width="248" height="${y1-y0}" fill="${c}"/>`;
+function cloudband(y,col='#fbf6ea',o=.9){return `<path d="M26 ${y} ${Array.from({length:13},(_,i)=>`Q${32+i*20},${y-14} ${46+i*20},${y}`).join(' ')} V${y+5} H26Z" fill="${col}" opacity="${o}"/>`}
+function curlcloud(x,y,s,col='#fbf6ea'){return G(`translate(${x} ${y}) scale(${s})`,`<path d="M-30,6 Q-34,-8 -20,-8 Q-18,-20 -4,-16 Q4,-26 16,-16 Q30,-18 28,-4 Q38,0 30,8Z" fill="${col}" stroke="${OL}" stroke-width=".6"/>`+ln('M-18,0 Q-10,-8 -2,-2 M6,-4 Q14,-10 20,-2',shade(col,.85),.8))}
+function darkcloud(x,y,s,col='#5a5470'){return curlcloud(x,y,s,col)}
+function mtree(x,y,s=1,c1='#1f4a2a',c2='#2a5e34',bl='#f4d35e',seed){let t=`<path d="M${x-5*s},${y} Q${x-3*s},${y-60*s} ${x},${y-110*s} Q${x+3*s},${y-60*s} ${x+6*s},${y}Z" fill="#4a2a18"/>`;const r=rng(seed||Math.round(x*7+y));for(let i=0;i<22;i++){const a=r()*Math.PI*2,d=r()*42*s;const cx=x+Math.cos(a)*d*1.1,cy=y-130*s+Math.sin(a)*d*.9;t+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f((11+r()*6)*s)}" fill="${r()>.5?c1:c2}" stroke="#14301c" stroke-width=".6"/>`;if(bl)for(let j=0;j<3;j++)t+=`<circle cx="${f(cx-6*s+r()*12*s)}" cy="${f(cy-6*s+r()*12*s)}" r="${f(1.3*s)}" fill="${bl}"/>`}return t}
+function cypress(x,y,h,col='#24502e'){return `<path d="M${x},${y-h} Q${x+9},${y-h*.5} ${x+6},${y} L${x-6},${y} Q${x-9},${y-h*.5} ${x},${y-h}Z" fill="${col}" stroke="#14301c" stroke-width=".6"/>`}
+function hills(y,col,seed,h=40){const r=rng(seed);let d=`M26 ${y+40} L26 ${y} `;let x=26;while(x<274){const w=30+r()*40;d+=`Q${f(x+w/2)},${f(y-h*(.5+r()*.6))} ${f(x+w)},${f(y-r()*8)} `;x+=w}return `<path d="${d} L274 ${y+40}Z" fill="${col}" stroke="${shade(col,.8)}" stroke-width=".8"/>`}
+function peak(x,y,w,h,col='#c9d3e0'){return fill(`M${x-w/2},${y} L${x},${y-h} L${x+w/2},${y}Z`,col,.8)+`<path d="M${x-w*.17},${y-h*.66} L${x},${y-h} L${x+w*.17},${y-h*.66} L${x+w*.06},${y-h*.6} L${x},${y-h*.68} L${x-w*.07},${y-h*.6}Z" fill="#fbfbfb"/>`}
+function water(y0,y1,col='#28508a',lc='#bfd6f2'){let s=`<rect x="26" y="${y0}" width="248" height="${y1-y0}" fill="${col}"/>`;const rows=Math.max(1,Math.floor((y1-y0)/8));for(let j=0;j<rows;j++)for(let i=0;i<14;i++)s+=`<path d="M${26+i*19+(j%2)*9},${f(y0+6+j*8)} q4.5,-5 9,0 q4.5,-5 9,0" stroke="${lc}" stroke-width="1" fill="none"/>`;return s+`<path d="M26 ${y0} H274" stroke="#f3ead8" stroke-width="1.4"/>`}
+function lotusF(x,y,s=1,col='#f08cab'){return G(`translate(${f(x)} ${f(y)}) scale(${s})`,[-60,-30,0,30,60].map(a=>`<ellipse cx="0" cy="-9" rx="3.6" ry="9" fill="${col}" stroke="${OL}" stroke-width=".5" transform="rotate(${a})"/>`).join('')+`<ellipse cx="0" cy="1" rx="12" ry="3" fill="#3d7a3a"/>`)}
+function pad(x,y,s=1){return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(11*s)}" ry="${f(3.5*s)}" fill="#3d7a3a" stroke="#1f4a2a" stroke-width=".6"/>`}
+function dots(n,seed,y0,y1,cols=['#f4d35e','#fbf6ea'],r0=1.4){const r=rng(seed);let s='';for(let i=0;i<n;i++)s+=`<circle cx="${f(32+r()*236)}" cy="${f(y0+r()*(y1-y0))}" r="${r0}" fill="${cols[Math.floor(r()*cols.length)]}" opacity=".85"/>`;return s}
+function flowers(n,seed,y0,y1){const r=rng(seed);let s='';for(let i=0;i<n;i++){const x=32+r()*236,y=y0+r()*(y1-y0);s+=ln(`M${f(x)},${f(y)} l0,-6`,'#3d7a3a',1)+`<circle cx="${f(x)}" cy="${f(y-7)}" r="2.2" fill="${['#f08cab','#f4d35e','#fbf6ea','#e05a3a'][i%4]}"/>`}return s}
+function pavilion(x,y,s=1,col='#f3ead8',dome='#f3ead8'){return G(`translate(${x} ${y}) scale(${s})`,fill('M-30,0 V-40 H30 V0Z',col,.8)+fill('M-22,0 V-28 Q-11,-40 0,-28 Q11,-40 22,-28 V0Z',shade(col,.7),.6)+fill('M-34,-40 H34 L30,-46 H-30Z',shade(col,.85),.6)+fill('M-22,-46 Q-24,-70 0,-78 Q24,-70 22,-46Z',dome,.8)+ln('M0,-78 V-88',GOLD,1.6)+`<circle cy="-89" r="2" fill="${GOLD}"/>`)}
+function fort(y,col='#e2a05a',seed=3){const r=rng(seed);let s='';let x=26;while(x<274){const w=18+r()*26,h=20+r()*30;s+=fill(`M${f(x)},${y} V${f(y-h)} H${f(x+w)} V${y}Z`,col,.6);for(let k=0;k<w-4;k+=6)s+=`<rect x="${f(x+2+k)}" y="${f(y-h-4)}" width="3" height="4" fill="${col}"/>`;if(r()>.5)s+=fill(`M${f(x+w*.2)},${f(y-h)} Q${f(x+w/2)},${f(y-h-w*.7)} ${f(x+w*.8)},${f(y-h)}Z`,shade(col,1.08),.5);s+=`<rect x="${f(x+w/2-2)}" y="${f(y-h+8)}" width="4" height="7" rx="2" fill="${shade(col,.6)}"/>`;x+=w}return s}
+function flames(x0,x1,y,h,seed=1,col='#f08a2a'){const r=rng(seed);let s='';for(let x=x0;x<x1;x+=7+r()*6){const hh=h*(.5+r()*.6);s+=`<path d="M${f(x-6)},${y} Q${f(x-8)},${f(y-hh*.5)} ${f(x+r()*4-2)},${f(y-hh)} Q${f(x+8)},${f(y-hh*.5)} ${f(x+6)},${y}Z" fill="${r()>.4?col:'#f7c23b'}" stroke="${RED}" stroke-width=".5"/>`}return s}
+function rainL(n,seed,col='#e6ecf4',o=.5){const r=rng(seed);let s='';for(let i=0;i<n;i++){const x=30+r()*240,y=40+r()*370;s+=`<line x1="${f(x)}" y1="${f(y)}" x2="${f(x-2)}" y2="${f(y+9)}" stroke="${col}" stroke-width=".7" opacity="${o}"/>`}return s}
+function bolt(x,y,s=1){return G(`translate(${x} ${y}) scale(${s})`,`<path d="M0,0 L-8,30 L2,30 L-6,62 L14,22 L4,22 L12,0Z" fill="#fff6c0" stroke="${GOLD}" stroke-width="1"/>`)+glow(x,y+30*s,30*s,'gGlowW',.7)}
+function sunDisc(x,y,r,col='#f7a531'){let s=glow(x,y,r*2.6,'gGlow',.9);for(let i=0;i<24;i++){const a=i*Math.PI/12;s+=`<line x1="${f(x+Math.cos(a)*r*1.1)}" y1="${f(y+Math.sin(a)*r*1.1)}" x2="${f(x+Math.cos(a)*r*(i%2?1.5:1.9))}" y2="${f(y+Math.sin(a)*r*(i%2?1.5:1.9))}" stroke="#f08a2a" stroke-width="${f(r/12)}" stroke-linecap="round"/>`}return s+`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="${RED}" stroke-width="1"/><circle cx="${x}" cy="${y}" r="${f(r*.8)}" fill="#fbc65a"/>`}
+function moonDisc(x,y,r){return glow(x,y,r*3,'gGlowW',.8)+`<circle cx="${x}" cy="${y}" r="${r}" fill="#f7f4ea" stroke="#c9c2b0" stroke-width=".8"/><circle cx="${f(x-r*.3)}" cy="${f(y-r*.2)}" r="${f(r*.18)}" fill="#000" opacity=".05"/>`}
+function crescent(x,y,r,col='#fbf6ea'){return `<path d="M${f(x-r*.2)},${f(y-r)} A${r} ${r} 0 1 0 ${f(x-r*.2)},${f(y+r)} A${f(r*.78)} ${f(r*.78)} 0 1 1 ${f(x-r*.2)},${f(y-r)}Z" fill="${col}"/>`}
+function wall(y0,y1,col='#c0442e'){return rect(y0,y1,col)+Array.from({length:8},(_,i)=>`<rect x="${26+i*31}" y="${y0}" width="1.5" height="${y1-y0}" fill="${shade(col,.85)}"/>`).join('')}
+function archWin(x,y,w,h,col='#7a2a1a'){return fill(`M${x-w/2},${y} V${y-h+w/2} Q${x-w/2},${y-h} ${x},${y-h-w*.2} Q${x+w/2},${y-h} ${x+w/2},${y-h+w/2} V${y}Z`,col,.8)}
+function floor(y,pat='tiles'){return `<rect x="26" y="${y}" width="248" height="${424-y}" fill="url(#${pat})"/><path d="M26 ${y} H274" stroke="${OL}" stroke-width="1"/>`}
+function chhatra(x,y,s=1,col=RED){return G(`translate(${x} ${y}) scale(${s})`,ln('M0,0 V70',GOLD,2.4)+fill('M-38,0 Q0,-30 38,0Z',col,.8)+Array.from({length:11},(_,i)=>`<path d="M${-36+i*7.2},0 l3.6,7 l3.6,-7" fill="${GOLD}"/>`).join('')+`<circle cy="-24" r="3" fill="${GOLD}"/>`)}
+function takht(x,y,w,col='#7a3a1a'){return fill(`M${x-w/2},${y} V${y-16} H${x+w/2} V${y}Z`,col,.8)+`<rect x="${x-w/2}" y="${y-16}" width="${w}" height="4" fill="${GOLD}"/>`+[x-w/2+4,x+w/2-10].map(v=>`<rect x="${v}" y="${y-12}" width="6" height="12" fill="${shade(col,.7)}"/>`).join('')}
+function bolster(x,y,col='#c8343c'){return fill(`M${x-10},${y} Q${x-14},${y-40} ${x-4},${y-48} L${x+6},${y-48} Q${x+10},${y-30} ${x+8},${y}Z`,col,.8)+ln(`M${x-8},${y-10} H${x+6} M${x-9},${y-22} H${x+7} M${x-8},${y-34} H${x+6}`,GOLD,1)}
+
+/* ---------- held items (local coords at hand) ---------- */
+function kalashaE(k=1,c='#c9743a'){return G(`scale(${k})`,[-40,-15,15,40].map(a=>`<path d="M0,-14 Q${f(Math.sin(a*Math.PI/180)*8)},-26 ${f(Math.sin(a*Math.PI/180)*16)},-24 Q${f(Math.sin(a*Math.PI/180)*8)},-18 0,-14Z" fill="#3d7a3a" stroke="#1f4a2a" stroke-width=".5"/>`).join('')+`<ellipse cx="0" cy="-20" rx="6" ry="7" fill="#c98a55" stroke="${OL}" stroke-width=".6"/>`+fill('M-6,-14 L6,-14 L5,-10 Q14,-6 14,4 Q14,16 0,17 Q-14,16 -14,4 Q-14,-6 -5,-10Z',c,.8)+ln('M-12,2 Q0,6 12,2',GOLD,1.6)+`<path d="M-5,-4 L0,-9 L5,-4 L0,1Z" fill="${RED}"/>`)}
+function coinE(k=1){return G(`scale(${k})`,`<circle r="14" fill="${GOLD}" stroke="${OL}" stroke-width=".9"/><circle r="11" fill="none" stroke="#a97a1e" stroke-width=".8"/>`+[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-5.5" rx="2.2" ry="5" fill="#f7d77a" stroke="#a97a1e" stroke-width=".4" transform="rotate(${a})"/>`).join('')+`<circle r="2.4" fill="${RED}"/>`)}
+function item(n,x,y,r=0,k=1){let d='';switch(n){
+case 'lotus':d=ln('M0,6 Q-2,-10 0,-26','#3d7a3a',2.4)+[-50,-25,0,25,50].map(a=>`<ellipse cx="0" cy="-34" rx="4" ry="10" fill="#f08cab" stroke="${OL}" stroke-width=".6" transform="rotate(${a} 0 -26)"/>`).join('')+`<circle cx="0" cy="-28" r="3" fill="${GOLD}"/>`;break;
+case 'conch':d=fill('M-7,5 Q-12,-6 -1,-11 Q11,-9 9,2 Q5,9 -7,5Z','#fbf6ea',.8)+ln('M-3,0 Q0,-6 4,-2 Q4,2 0,1','#b9a98a',.8)+fill('M7,1 L13,4 L9,6Z','#fbf6ea',.6);break;
+case 'chakra':d=glow(0,0,24,'gGlow',.8)+`<circle r="12" fill="${GOLD}" stroke="${OL}" stroke-width=".8"/><circle r="4" fill="${RED}"/>`+Array.from({length:8},(_,i)=>`<line x1="0" y1="0" x2="${f(Math.cos(i*Math.PI/4)*11)}" y2="${f(Math.sin(i*Math.PI/4)*11)}" stroke="${OL}" stroke-width=".8"/>`).join('')+Array.from({length:16},(_,i)=>{const a=i*Math.PI/8;return `<path d="M${f(Math.cos(a-.12)*12)},${f(Math.sin(a-.12)*12)} L${f(Math.cos(a)*17)},${f(Math.sin(a)*17)} L${f(Math.cos(a+.12)*12)},${f(Math.sin(a+.12)*12)}Z" fill="#f08a2a"/>`}).join('');break;
+case 'gada':d=ln('M0,10 L0,-38',OL,4.6)+ln('M0,10 L0,-38','#8a5a2a',3)+`<circle cy="-46" r="10" fill="${GOLD}" stroke="${OL}"/>`+ln('M-10,-46 H10 M0,-56 V-36',OL,.7)+`<circle cy="-57" r="2.4" fill="${GOLD}" stroke="${OL}" stroke-width=".6"/>`;break;
+case 'trishul':case 'T':d=ln('M0,44 L0,-44',OL,4)+ln('M0,44 L0,-44','#c9a24a',2.6)+fill('M-14,-50 Q-14,-36 0,-38 Q14,-36 14,-50 L10,-48 Q8,-42 2,-43 L2,-62 L0,-68 L-2,-62 L-2,-43 Q-8,-42 -10,-48Z','#d8dde6',.8)+fill('M-5,-26 L5,-26 L-5,-16 L5,-16Z',RED,.6)+ln('M5,-22 Q14,-18 10,-8','#e05a8a',1.2);break;
+case 'damaru':d=fill('M-7,-8 L7,-8 L-7,8 L7,8Z',RED,.8)+ln('M-7,-8 H7 M-7,8 H7',GOLD,1.6);break;
+case 'book':d=fill('M-14,-5 L14,-5 L14,4 L-14,4Z','#e9d39a',.8)+ln('M-14,-1 H14 M-6,-5 V4 M6,-5 V4','#8a5a2a',.6);break;
+case 'kalasha':case 'K':d=kalashaE(1);break;
+case 'M':d=coinE(1);break;
+case 'sword':case 'S':d=fill('M-1.5,-2 Q-8,-34 4,-62 Q0,-34 3,-2Z','#dfe4ec',.7)+ln('M0,-6 Q-4,-34 3,-56','#a9b2c4',.6)+fill('M-8,-2 H9 V2 H-8Z',GOLD,.6)+ln('M0,2 V12',OL,3.4)+`<circle cy="13" r="2.4" fill="${GOLD}" stroke="${OL}" stroke-width=".5"/>`;break;
+case 'noose':d=`<ellipse cx="0" cy="-14" rx="9" ry="12" fill="none" stroke="#c9a24a" stroke-width="2"/>`+ln('M0,-2 Q4,8 -2,14','#c9a24a',2);break;
+case 'bow':d=ln('M0,-46 Q22,0 0,46',OL,4)+ln('M0,-46 Q22,0 0,46','#8a5a2a',2.6)+ln('M0,-46 L0,46','#fbf6ea',.7);break;
+case 'arrow':d=ln('M-30,0 H30','#8a5a2a',1.4)+fill('M30,-3 L38,0 L30,3Z','#d8dde6',.5)+ln('M-30,0 l-5,-4 M-30,0 l-5,4 M-26,0 l-5,-4 M-26,0 l-5,4',RED,1);break;
+case 'coins':d=Array.from({length:8},(_,i)=>`<circle cx="${f(2+i*2)}" cy="${f(6+i*8)}" r="3.4" fill="${GOLD}" stroke="${OL}" stroke-width=".5"/>`).join('');break;
+case 'modak':d=fill('M-10,0 Q0,10 10,0Z','#c98a55',.7)+[-5,0,5].map(x=>`<path d="M${x-3},0 Q${x},-8 ${x+3},0Z" fill="#fbf0d8" stroke="${OL}" stroke-width=".4"/>`).join('');break;
+case 'bowl':d=fill('M-10,-2 Q0,10 10,-2Z',GOLD,.7);break;
+case 'axe':d=ln('M0,12 L0,-34',OL,3.4)+ln('M0,12 L0,-34','#8a5a2a',2)+fill('M0,-34 Q14,-38 16,-24 Q8,-26 0,-24Z','#d8dde6',.7);break;
+case 'mala':d=Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2;return `<circle cx="${f(Math.cos(a)*7)}" cy="${f(10+Math.sin(a)*10)}" r="1.5" fill="#8a3a1a"/>`}).join('');break;
+case 'pot':d=fill('M-9,-2 Q-12,10 0,12 Q12,10 9,-2 L6,-6 L-6,-6Z',GOLD,.8)+fill('M6,-6 Q12,-10 16,-8 L8,-3Z',GOLD,.6)+ln('M16,-8 Q22,6 20,44','#cfe8ff',2.4,'opacity=".95"')+glow(20,20,10,'gGlowW',.6);break;
+case 'tusk':d=ln('M0,4 Q6,-10 12,-20',OL,3.2)+ln('M0,4 Q6,-10 12,-20','#fbf6ea',2);break;
+case 'scales':d=ln('M0,0 V-30 M-22,-30 H22',GOLD,2)+ln('M-22,-30 L-28,-10 M-22,-30 L-16,-10 M22,-30 L16,-10 M22,-30 L28,-10',GOLD,.7)+fill('M-30,-10 Q-22,-2 -14,-10Z',GOLD,.6)+fill('M14,-10 Q22,-2 30,-10Z',GOLD,.6);break;
+case 'lamp':d=fill('M-8,0 Q0,7 8,0 L5,-2 L-5,-2Z','#c98a55',.6)+glow(0,-8,12,'gGlow',1)+`<path d="M0,-2 Q-3,-7 0,-13 Q3,-7 0,-2Z" fill="#f7b23b"/>`;break;
+case 'fire':d=glow(0,-8,16,'gGlow',1)+`<path d="M-5,0 Q-8,-10 -2,-14 Q-1,-20 2,-24 Q4,-14 7,-12 Q8,-4 5,0Z" fill="#f08a2a" stroke="${RED}" stroke-width=".6"/>`;break;
+case 'flute':d=fill('M0,-2 L70,6 L70,10 L0,2Z','#8a4a1e',.6);break;
+case 'shield':d=`<circle r="12" fill="#5a2a1a" stroke="${GOLD}" stroke-width="1.6"/>`+[0,90,180,270].map(a=>`<circle cx="${f(Math.cos(a*Math.PI/180)*6)}" cy="${f(Math.sin(a*Math.PI/180)*6)}" r="1.6" fill="${GOLD}"/>`).join('');break;
+case 'chamar':d=ln('M0,6 L0,-10',GOLD,2)+fill('M-4,-10 Q-6,-30 0,-36 Q6,-30 4,-10Z','#fbf6ea',.6);break;
+case 'rose':d=ln('M0,4 L0,-14','#3d7a3a',1.4)+`<circle cy="-16" r="4" fill="#e05a8a" stroke="${OL}" stroke-width=".5"/>`;break;
+case 'parrot':d=fill('M-6,0 Q-8,-12 0,-16 Q8,-14 6,-4 Q4,4 -6,0Z','#4aa04a',.6)+fill('M5,-14 Q10,-14 8,-10Z',RED,.5)+ln('M-6,0 L-14,10','#4aa04a',2)+`<circle cx="2" cy="-12" r="1" fill="${OL}"/>`;break;
+case 'hoe':d=ln('M0,40 L0,-30','#8a5a2a',2.4)+fill('M0,36 L12,40 L12,46 L0,42Z','#8a8f9c',.6);break;
+case 'hammer':d=ln('M0,10 L0,-16','#8a5a2a',2.4)+fill('M-6,-22 H6 V-14 H-6Z','#8a8f9c',.6);break;
+}
+return `<g transform="translate(${f(x)} ${f(y)}) rotate(${r}) scale(${k})">${d}</g>`}
+function feather(x,y,s=1){return G(`translate(${x} ${y}) scale(${s})`,ln('M0,0 Q-10,-24 -18,-46',OL,1.4)+[0,1,2,3,4,5].map(i=>ln(`M${f(-2-i*2.6)},${-8-i*6} l-7,-3 M${f(-2-i*2.6)},${-8-i*6} l5,-6`,'#2f8a5a',1)).join('')+`<ellipse cx="-19" cy="-49" rx="8" ry="11" fill="#2f8a5a" transform="rotate(-25 -19 -49)"/><ellipse cx="-19" cy="-48" rx="5" ry="7" fill="${GOLD}" transform="rotate(-25 -19 -48)"/><ellipse cx="-19" cy="-47" rx="3" ry="4.5" fill="#1d4fa8" transform="rotate(-25 -19 -47)"/>`)}
+
+/* ---------- the miniature figure ---------- */
+const HEAD='M-10,-234 Q6,-242 12,-230 L13,-220 Q18,-215 20,-211 L15.5,-209.5 Q17,-206.5 15,-204.5 Q16.5,-202 13,-199 Q9,-192 1,-192 Q-7,-194 -10,-202 Q-14,-214 -10,-234Z';
+function headH(sk,o){let s='';
+ s+=fill(HEAD,sk,1);
+ if(o.closed)s+=ln('M0,-219 Q6,-216 13,-219.5',OL,1.2);
+ else s+=fill('M-1,-219 Q6,-225 13,-219.5 Q6,-216 -1,-219Z','#fbf6ea',.7)+`<circle cx="9.5" cy="-219.6" r="1.9" fill="${OL}"/>`;
+ s+=ln('M-3,-220 L-7,-222',OL,.9)+ln('M0,-225 Q7,-229 13,-225',OL,1.2)+ln('M12.5,-204.5 L16,-205','#a8243a',1.6);
+ if(o.g==='f')s+=`<circle cx="11" cy="-229" r="1.6" fill="${RED}"/><circle cx="17.5" cy="-207" r="2.2" fill="none" stroke="${GOLD}" stroke-width=".9"/>`;
+ else if(o.tilak!==false)s+=ln('M10,-229 L10,-236 M8,-230 Q10,-226 12,-230',o.tilakC||GOLD,1.1);
+ if(o.mous)s+=ln('M13,-207 Q9,-203 5,-206',o.beard||OL,1.8);
+ if(o.beard)s+=fill('M-8,-202 Q0,-197 13,-199.5 Q17,-190 10,-178 Q2,-168 -5,-178 Q-10,-188 -8,-202Z',o.beard,.8);
+ if(o.third)s+=`<ellipse cx="9" cy="-232" rx="1.2" ry="2.4" fill="${RED}"/>`;
+ return s+`<circle cx="-4" cy="-209" r="3.6" fill="${GOLD}" stroke="${OL}" stroke-width=".6"/><circle cx="-4" cy="-209" r="1.3" fill="${RED}"/>`}
+function headE(sk){const d=shade(sk,.82);return fill('M-34,-238 Q-46,-210 -28,-184 Q-14,-194 -10,-214 Q-12,-234 -34,-238Z',d,1)+ln('M-30,-226 Q-38,-210 -28,-194','#e05a8a',1)+fill('M-14,-230 Q-8,-252 10,-248 Q28,-242 25,-222 Q25,-210 19,-204 Q12,-196 4,-196 Q-10,-198 -14,-212Z',sk,1)+limb('M21,-212 Q32,-190 24,-176 Q18,-166 26,-160',sk,9)+ln('M20,-206 L28,-201',OL,3.4)+ln('M20,-206 L27,-202','#fbf6ea',2.2)+`<ellipse cx="13" cy="-228" rx="3" ry="2" fill="#fbf6ea" stroke="${OL}" stroke-width=".6"/><circle cx="14" cy="-228" r="1.2" fill="${OL}"/>`+ln('M6,-238 L16,-240 M7,-242 Q12,-246 18,-242',RED,1.2)}
+function headL(){let p='';for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=i%2?26:36;p+=`${f(-4+Math.cos(a)*r)},${f(-214+Math.sin(a)*r)} `}
+ return `<polygon points="${p}" fill="#d9822b" stroke="${OL}" stroke-width=".8"/>`+fill('M-12,-230 Q4,-242 16,-230 L27,-219 Q31,-210 25,-206 L22,-199 Q14,-191 2,-193 Q-12,-198 -14,-212Z','#e8b55a',1)+fill('M13,-206 L26,-203 L19,-197Z','#a8243a',.6)+ln('M16,-205 l1.5,4 M21,-204 l1,4','#fff',1)+`<ellipse cx="9" cy="-222" rx="3.6" ry="2.6" fill="#fff6c0" stroke="${OL}" stroke-width=".6"/><circle cx="10" cy="-222" r="1.4" fill="${OL}"/>`+ln('M2,-229 Q11,-233 18,-227',OL,1.8)+`<circle cx="26" cy="-214" r="2.2" fill="${OL}"/>`+ln('M20,-209 l10,-3 M20,-207 l10,1',OL,.5)}
+function crown(t,o){switch(t){
+ case 'mukut':return fill('M-14,-228 L-12,-248 Q0,-260 14,-248 L14,-230 Q2,-236 -14,-228Z',GOLD,.9)+[-8,-2,4,10].map(x=>`<circle cx="${x}" cy="-240" r="1.4" fill="${RED}"/>`).join('')+ln('M-12,-248 Q1,-264 14,-248',GOLDL,.8)+(o.feather?feather(-8,-250,1):'');
+ case 'tall':return fill('M-14,-228 L-12,-252 L-6,-272 L2,-284 L10,-272 L14,-252 L14,-230 Q2,-236 -14,-228Z',GOLD,.9)+ln('M-12,-252 H14 M-8,-266 H12',OL,.6)+`<circle cx="2" cy="-286" r="2.6" fill="${RED}" stroke="${OL}" stroke-width=".5"/>`+[-6,2,10].map(x=>`<circle cx="${x}" cy="-242" r="1.6" fill="${RED}"/>`).join('')+[-4,4].map(x=>`<circle cx="${x+2}" cy="-260" r="1.4" fill="#2a7a4a"/>`).join('');
+ case 'jata':return fill('M-14,-226 Q-22,-262 2,-270 Q24,-264 16,-228 Q2,-236 -14,-226Z','#3a2414',.9)+ln('M-10,-240 Q2,-250 12,-242 M-8,-252 Q2,-262 12,-254',shade('#3a2414',1.6),1)+crescent(14,-258,6)+(o.locks?ln('M-14,-232 Q-40,-240 -58,-226 M-14,-224 Q-44,-222 -60,-206 M16,-236 Q44,-250 62,-240 M16,-228 Q48,-232 64,-218','#3a2414',2.4):'');
+ case 'veil':return `<path d="M-14,-238 Q2,-250 18,-238 L16,-229 Q2,-237 -12,-225 Q-22,-196 -20,-176 Q-32,-120 -36,-80 L-46,-84 Q-42,-150 -30,-206 Q-26,-228 -14,-238Z" fill="${o.veil||'#e05a8a'}" stroke="${OL}" stroke-width=".8" opacity=".96"/>`+ln('M-13,-236 Q2,-246 17,-236',GOLD,1.8)+ln('M-30,-206 Q-42,-150 -42,-86',GOLD,1.2)+`<circle cx="3" cy="-240" r="2.2" fill="${GOLD}"/>`;
+ case 'turban':{const c=o.turban||'#f2c230';return fill('M-14,-226 Q-18,-250 2,-252 Q20,-250 16,-228 Q2,-236 -14,-226Z',c,.9)+ln('M-14,-232 Q2,-242 16,-234 M-14,-240 Q2,-249 15,-243',shade(c,.72),1)+`<circle cx="12" cy="-242" r="2.6" fill="${RED}" stroke="${GOLD}" stroke-width=".9"/>`+fill('M12,-244 Q18,-264 10,-270 Q14,-258 10,-246Z','#fbf6ea',.5)}
+ case 'topknot':return fill('M-12,-232 Q2,-242 14,-232 Q10,-238 2,-238 Q-6,-238 -12,-232Z',o.hair||'#eae6dc',.6)+`<circle cx="-6" cy="-241" r="7" fill="${o.hair||'#eae6dc'}" stroke="${OL}" stroke-width=".7"/>`;
+ case 'hairf':return fill('M-12,-233 Q2,-245 16,-231 Q8,-237 0,-235 Q-6,-226 -10,-220Z','#1a1010',.6)+`<circle cx="-15" cy="-222" r="7" fill="#1a1010"/>`+`<circle cx="2" cy="-238" r="1.8" fill="${GOLD}"/>`;
+ case 'tiara':return fill('M-12,-233 Q2,-245 16,-231 Q8,-237 0,-235 Q-6,-226 -10,-220Z','#1a1010',.6)+fill('M-12,-234 L-8,-246 L-2,-238 L4,-250 L9,-238 L15,-245 L16,-232 Q2,-240 -12,-234Z',GOLD,.7);
+ default:return fill('M-12,-232 Q2,-244 16,-230 Q8,-236 -2,-236 Q-8,-228 -10,-220Z','#1a1010',.6);
+}}
+function god(x,y,h,o={}){
+ const s=h/260,sk=o.skin||'#f0cfae',skd=shade(sk,.84),g=o.g||'m',lo=o.lower||'#f2c230',legs=o.legs||'stand',dress=o.dress||(g==='f'?'skirt':'dhoti');
+ const lift=legs==='seated'?86:legs==='kneel'?46:0;
+ const A=o.arms||[{e:[32,-142],h:[34,-114]},{e:[-22,-142],h:[-17,-114]}];
+ const foot=(fx,fy=0,c=sk)=>fill(`M${fx-5},${fy-9} Q${fx+4},${fy-12} ${fx+15},${fy-3} L${fx+14},${fy} L${fx-5},${fy}Z`,c,.8)+ln(`M${fx-4},${fy-10} H${fx+6}`,GOLD,2);
+ const arm=(sx,sy,a,c)=>{const [ex,ey]=a.e,[hx_,hy]=a.h,dx=hx_-ex,dy=hy-ey,L=Math.hypot(dx,dy)||1,bx=hx_-dx/L*6,by=hy-dy/L*6;
+  return (a.it&&a.under?item(a.it,hx_,hy,a.r||0,a.k||1):'')+limb(`M${sx},${sy} L${ex},${ey} L${hx_},${hy}`,c,9)+ln(`M${f(bx-dy/L*4)},${f(by+dx/L*4)} L${f(bx+dy/L*4)},${f(by-dx/L*4)}`,GOLD,2.4)+ln(`M${f((sx+ex)/2-dy/L*0)},${f((sy+ey)/2)} l0,0`,GOLD,0)+`<ellipse cx="${hx_}" cy="${hy}" rx="5" ry="4.2" fill="${c}" stroke="${OL}" stroke-width=".8"/>`+(a.it&&!a.under?item(a.it,hx_,hy,a.r||0,a.k||1):'')};
+ let L='',U='';
+ // legs
+ if(legs==='stand'){L+=limb('M16,-74 L18,-8',skd,11)+foot(17,0,skd)+limb('M-2,-74 L-2,-8',sk,11)+foot(-3)}
+ else if(legs==='stride'){L+=limb('M16,-74 L30,-8',skd,11)+foot(30,0,skd)+limb('M-2,-74 L-14,-8',sk,11)+foot(-15)}
+ else if(legs==='kneel'){L+=limb('M14,-74 L38,-10 L-4,-6',skd,11)+limb('M0,-74 L28,-8 L-16,-4',sk,11)}
+ else if(legs==='ride'){L+=limb('M14,-112 L36,-100 L30,-62',skd,10)+foot(30,-60,skd)+limb('M0,-112 L26,-98 L20,-58',sk,11)+foot(20,-56)}
+ else if(legs==='dance'){L+=limb('M16,-78 L48,-100 L40,-62',skd,11)+foot(40,-58,skd)+limb('M-2,-74 L-10,-40 L-2,-8',sk,11)+foot(-3)}
+ else if(legs==='seated'){const c=dress==='tiger'?'#e08a2a':lo;L+=fill('M-46,-2 Q-38,-48 6,-48 Q46,-48 54,-2 Q6,8 -46,-2Z',c,1)+(dress==='tiger'?[-30,-14,2,18,34].map(x=>ln(`M${x},-40 q4,10 0,22`,OL,1.6)).join(''):ln('M-38,-10 Q6,-2 48,-10',GOLD,1.6))+`<ellipse cx="30" cy="-24" rx="9" ry="5" fill="${sk}" stroke="${OL}" stroke-width=".8"/><ellipse cx="-20" cy="-22" rx="9" ry="5" fill="${sk}" stroke="${OL}" stroke-width=".8"/>`}
+ // upper group
+ if(o.halo!==false)U+=`<circle cx="2" cy="-214" r="${o.haloR||34}" fill="${o.haloC||GOLD}" opacity=".95"/><circle cx="2" cy="-214" r="${o.haloR||34}" fill="none" stroke="${RED}" stroke-width="1.5"/><circle cx="2" cy="-214" r="${(o.haloR||34)-4}" fill="none" stroke="#fff3c4" stroke-width=".8" stroke-dasharray="2 2"/>`;
+ if(o.heads)U+=o.heads;
+ A.slice(2).forEach((a,i)=>{U+=arm(i%2?-14:24,i%2?-170:-172,a,skd)});
+ if(g==='f'&&o.crown!=='veil')U+=fill('M-16,-224 Q-28,-176 -22,-118 L-15,-120 Q-20,-170 -8,-210Z','#1a1010',.6);
+ else if(o.hairBack!==false&&g!=='e'&&g!=='l')U+=fill('M-16,-230 Q-22,-200 -20,-176 Q-12,-178 -6,-190 Q-10,-208 -8,-224Z',o.hairC||'#14100c',.6);
+ // lower garment
+ if(legs!=='seated'){
+  if(dress==='dhoti'&&legs!=='ride'&&legs!=='kneel')U+=fill('M-16,-126 L26,-126 L36,-66 Q20,-58 6,-66 Q-8,-58 -22,-64Z',lo,1)+ln('M-6,-110 Q-8,-88 -12,-68 M8,-118 V-64 M20,-110 Q22,-88 28,-68',shade(lo,.8),1);
+  if(dress==='dhoti'&&legs==='kneel')U+=fill('M-16,-126 L26,-126 L34,-90 Q6,-82 -20,-90Z',lo,1);
+  else if(dress==='skirt')U+=fill('M-18,-128 L28,-128 L48,-6 Q14,4 -30,-6Z',lo,1)+ln('M-27,-14 Q14,-4 46,-14',GOLD,2.2)+ln('M-4,-118 Q-10,-60 -16,-10 M14,-118 Q20,-60 30,-10',shade(lo,.82),1);
+  else if(dress==='robe')U+=fill('M-16,-130 L26,-130 L50,-12 Q8,0 -38,-12Z',o.robe||'#fbf6ea',1)+ln('M-36,-18 Q8,-6 48,-18',GOLD,1.6)+ln('M0,-124 Q-6,-60 -14,-14 M12,-124 Q18,-60 28,-14',shade(o.robe||'#fbf6ea',.85),1);
+  else if(dress==='tiger')U+=fill('M-16,-126 L26,-126 L32,-88 Q6,-80 -22,-90Z','#e08a2a',1)+[-10,2,14].map(x=>ln(`M${x},-120 q4,10 0,22`,OL,1.6)).join('');
+  if(legs==='ride')U+=fill('M-16,-126 L26,-126 L38,-100 L0,-96Z',dress==='robe'?(o.robe||'#fbf6ea'):lo,1);
+ }
+ if(dress!=='tiger'&&legs!=='seated')U+=fill('M0,-126 L12,-126 L15,-52 L6,-44 L-3,-52Z',o.sash||RED,.8)+ln('M-2,-56 L6,-48 L14,-56',GOLD,1.6);
+ // torso
+ if(o.belly)U+=`<ellipse cx="10" cy="-142" rx="26" ry="24" fill="${sk}" stroke="${OL}" stroke-width="1"/>`;
+ U+=fill('M-22,-174 Q4,-182 30,-174 L24,-124 L-16,-124Z',dress==='robe'?(o.robe||'#fbf6ea'):sk,1);
+ if(o.belly)U+=`<ellipse cx="10" cy="-140" rx="25" ry="22" fill="${sk}"/>`+ln('M-14,-132 Q10,-116 34,-134',shade(sk,.8),1.2);
+ if(g==='f')U+=fill('M-20,-174 Q4,-182 28,-174 L27,-152 Q4,-146 -18,-152Z',o.top||lo,.9)+ln('M-18,-152 Q4,-146 27,-152',GOLD,1.4);
+ if(dress==='robe')U+=ln('M-18,-166 Q6,-150 28,-170',GOLD,1)+ln('M-20,-128 Q4,-122 26,-128',o.sash||RED,4);
+ U+=fill('M-16,-128 Q6,-120 28,-130 L28,-122 Q6,-112 -16,-120Z',o.band||'#e05a8a',.8);
+ if(o.scarf)U+=fill('M-20,-172 Q-36,-150 -44,-104 L-36,-102 Q-28,-146 -10,-168Z',o.scarf,.7)+fill('M28,-172 Q46,-140 54,-116 L46,-112 Q38,-140 20,-164Z',o.scarf,.7);
+ if(o.snake)U+=ln('M-16,-176 Q4,-150 26,-176',OL,4.6)+ln('M-16,-176 Q4,-150 26,-176','#4a9a5a',3)+fill('M26,-176 Q32,-190 38,-186 Q36,-180 28,-174Z','#4a9a5a',.6);
+ U+=ln('M-14,-172 Q4,-152 22,-172',GOLD,2.4)+ln('M-12,-170 Q4,-158 20,-170',RED,1,'stroke-dasharray="1.5 2"');
+ if(o.garland){let gp='';for(let i=0;i<20;i++){const t=i/19,xx=(1-t)**3*-18+3*(1-t)**2*t*-26+3*(1-t)*t*t*-4+t**3*8,yy=(1-t)**3*-172+3*(1-t)**2*t*-100+3*(1-t)*t*t*-56+t**3*-58;gp+=`<circle cx="${f(xx)}" cy="${f(yy)}" r="2.2" fill="${i%3?RED:GOLD}"/>`}U+=ln('M-18,-172 C-26,-100 -4,-56 8,-58 C20,-60 34,-100 28,-172','#f3ead8',4.6)+gp}
+ if(o.thread)U+=ln('M-16,-172 Q6,-150 22,-124','#fbf6ea',1.2);
+ if(o.chest)U+=o.chest;
+ // arms
+ U+=arm(26,-172,A[0],skd)+(o.mid||'');
+ // head
+ U+=fill('M-2,-194 L-4,-176 L10,-176 L8,-196Z',sk,.8);
+ if(g==='e')U+=headE(sk);else if(g==='l')U+=headL();else U+=headH(sk,{...o,g});
+ U+=crown(o.crown||(g==='f'?'hairf':'mukut'),o);
+ U+=arm(-14,-170,A[1],sk);
+ if(o.over)U+=o.over;
+ return `<g transform="translate(${f(x)} ${f(y)}) rotate(${o.rot||0}) scale(${f(o.flip?-s:s)} ${f(s)})">${L}<g transform="translate(0 ${lift})">${U}</g></g>`}
+const ravanaHeads=sk=>[-46,-34,-22,-10,34,46,58].map(dx=>G(`translate(${dx} ${dx<0?6:6}) scale(.9)`,fill('M-2,-194 L-4,-176 L10,-176 L8,-196Z',sk,.6)+headH(sk,{mous:1})+crown('mukut',{}))).join('');
+
+/* ---------- animals ---------- */
+function horse(x,y,s,o={}){const col=o.col||'#f6f0e2',d=shade(col,.85),cl=o.cloth||RED,leg=(p,c)=>limb(p,c,6.4);
+ return G(`translate(${x} ${y}) scale(${o.flip?-s:s} ${s})`,
+  fill('M-40,-70 Q-62,-60 -60,-28 Q-54,-40 -50,-38 Q-56,-56 -40,-62Z',o.tail||'#c9a24a',.8)
+  +leg('M-28,-58 L-42,-30 L-34,-4',d)+leg('M26,-60 L46,-46 L58,-54',d)
+  +`<ellipse cx="0" cy="-64" rx="44" ry="21" fill="${col}" stroke="${OL}" stroke-width="1"/>`
+  +fill('M22,-76 Q32,-104 46,-116 L62,-104 Q50,-86 42,-60Z',col,1)+fill('M44,-118 Q58,-126 72,-108 L82,-95 Q80,-88 72,-90 L58,-100Z',col,1)
+  +fill('M48,-118 L50,-128 L55,-119Z',col,.7)+`<circle cx="62" cy="-110" r="1.6" fill="${OL}"/><circle cx="78" cy="-93" r="1" fill="${OL}"/>`
+  +ln('M24,-80 Q34,-106 46,-118',o.mane||'#c9a24a',4)+ln('M58,-100 L72,-100 M64,-112 L64,-98',RED,1.2)+ln('M30,-80 Q40,-92 46,-84',GOLD,2)
+  +fill('M-16,-86 L20,-86 L24,-48 L-20,-48Z',cl,.8)+ln('M-20,-50 H24',GOLD,2.4)+ln('M-16,-86 H20',GOLD,1.6)+Array.from({length:9},(_,i)=>`<line x1="${-18+i*5}" y1="-48" x2="${-18+i*5}" y2="-42" stroke="${GOLD}" stroke-width="1"/>`).join('')
+  +leg('M-20,-54 L-28,-26 L-16,-2',col)+leg('M32,-56 L40,-30 L32,-4',col)
+  +`<circle cx="54" cy="-124" r="2.4" fill="${RED}"/>`+ln('M54,-124 q-6,-8 -2,-14',o.plume||'#fbf6ea',2))}
+function lion(x,y,s,o={}){const c='#d9a14a',d=shade(c,.85);let p='';for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=i%2?18:26;p+=`${f(44+Math.cos(a)*r)},${f(-64+Math.sin(a)*r)} `}
+ return G(`translate(${x} ${y}) scale(${o.flip?-s:s} ${s})`,ln('M-40,-50 Q-66,-60 -60,-90',OL,4.4)+ln('M-40,-50 Q-66,-60 -60,-90',c,3)+`<ellipse cx="-60" cy="-94" rx="5" ry="7" fill="#b9682a"/>`
+ +limb('M-26,-40 L-34,-2',d,8)+limb('M24,-40 L30,-2',d,8)+`<ellipse cx="0" cy="-50" rx="44" ry="18" fill="${c}" stroke="${OL}" stroke-width="1"/>`+limb('M-18,-40 L-20,-2',c,8.5)+limb('M32,-42 L40,-2',c,8.5)
+ +`<polygon points="${p}" fill="#c0702a" stroke="${OL}" stroke-width=".8"/>`+fill('M36,-80 Q52,-84 62,-70 L68,-62 Q66,-54 58,-54 Q48,-48 40,-52 Q32,-64 36,-80Z',c,.9)+`<circle cx="54" cy="-72" r="2" fill="${OL}"/>`+fill('M58,-56 L68,-58 L64,-52Z','#a8243a',.5)+ln('M48,-78 Q54,-80 60,-76',OL,1.2))}
+function crow(x,y,s,o={}){return G(`translate(${x} ${y}) scale(${o.flip?-s:s} ${s})`,ln('M-6,-14 L-10,0 M8,-14 L10,0','#3a3a3a',2)+fill('M-60,-46 L-30,-40 L-28,-30 L-62,-34Z','#1a1a22',.6)+fill('M-34,-30 Q-30,-66 10,-66 Q34,-64 38,-46 Q36,-20 -4,-16 Q-24,-16 -34,-30Z','#1d1d26',1)+fill('M-20,-50 Q0,-74 22,-52 Q2,-56 -20,-38Z','#2c2c3a',.6)+`<circle cx="36" cy="-62" r="13" fill="#1d1d26" stroke="${OL}"/>`+fill('M46,-64 L66,-58 L46,-56Z','#3a3a44',.6)+`<circle cx="40" cy="-65" r="2" fill="#f4d35e"/>`+fill('M-8,-46 L18,-46 L18,-26 L-8,-26Z',RED,.6)+ln('M-8,-28 H18',GOLD,1.6))}
+function buffalo(x,y,s,o={}){const c=o.col||'#2a2630',d=shade(c,1.3);return G(`translate(${x} ${y}) scale(${o.flip?-s:s} ${s})`,limb('M-30,-40 L-34,-2',c,9)+limb('M26,-40 L28,-2',c,9)+ln('M-46,-58 Q-56,-40 -50,-24',c,3)+`<ellipse cx="-2" cy="-54" rx="48" ry="24" fill="${c}" stroke="${OL}"/>`+limb('M-20,-40 L-22,-2',d,9.5)+limb('M34,-40 L38,-2',d,9.5)+fill('M36,-72 Q60,-78 70,-56 Q70,-42 58,-40 Q44,-42 36,-58Z',c,1)+ln('M46,-74 Q30,-96 10,-88 M58,-74 Q76,-96 92,-84',o.horn||'#d8c69a',4)+`<circle cx="56" cy="-62" r="2" fill="#f4d35e"/>`+fill('M-14,-78 L22,-78 L24,-42 L-16,-42Z',o.cloth||'#5a1a2a',.6)+ln('M-16,-44 H24',GOLD,2)+`<circle cx="60" cy="-44" r="3" fill="${GOLD}"/>`)}
+function bull(x,y,s,o={}){return G(`translate(${x} ${y}) scale(${o.flip?-s:s} ${s})`,fill('M-46,-2 Q-50,-34 -10,-38 Q30,-42 44,-24 Q50,-8 40,-2Z','#f6f0e2',1)+fill('M8,-40 Q18,-56 30,-40Z','#f6f0e2',.8)+fill('M32,-36 Q48,-50 62,-38 Q66,-26 56,-22 Q44,-20 36,-28Z','#f6f0e2',1)+ln('M42,-46 l-4,-10 M52,-46 l4,-10',GOLD,2.4)+`<circle cx="52" cy="-36" r="1.6" fill="${OL}"/>`+fill('M-14,-38 L16,-40 L18,-14 L-12,-12Z',RED,.6)+ln('M30,-26 Q38,-18 46,-24',GOLD,2)+`<circle cx="38" cy="-20" r="2.4" fill="${GOLD}"/>`)}
+function swan(x,y,s,o={}){return G(`translate(${x} ${y}) scale(${o.flip?-s:s} ${s})`,fill('M-30,-6 Q-40,-26 -20,-24 Q0,-34 20,-16 Q26,-4 12,0 L-24,0Z','#fbf8f0',1)+ln('M14,-14 Q30,-30 22,-46 Q16,-58 26,-62',OL,6.4)+ln('M14,-14 Q30,-30 22,-46 Q16,-58 26,-62','#fbf8f0',4.6)+fill('M28,-64 L38,-58 L28,-58Z','#f08a2a',.6)+`<circle cx="26" cy="-62" r="1" fill="${OL}"/>`+ln('M-24,-14 Q-6,-22 10,-12',shade('#fbf8f0',.8),1))}
+function mouse(x,y,s,o={}){return G(`translate(${x} ${y}) scale(${o.flip?-s:s} ${s})`,ln('M-14,-6 Q-28,-4 -32,-14','#8a7a7a',1.4)+fill('M-16,-2 Q-18,-16 0,-16 Q12,-14 16,-6 L18,-2Z','#9a8a8a',.8)+`<circle cx="6" cy="-15" r="3.4" fill="#9a8a8a" stroke="${OL}" stroke-width=".6"/><circle cx="12" cy="-8" r="1" fill="${OL}"/>`)}
+function antelope(x,y,s,o={}){const c='#c98a55';return G(`translate(${x} ${y}) scale(${o.flip?-s:s} ${s})`,limb('M-20,-34 L-40,-20 L-52,-24',shade(c,.85),4.4)+limb('M18,-34 L40,-52 L52,-48',shade(c,.85),4.4)+`<ellipse cx="0" cy="-40" rx="28" ry="12" fill="${c}" stroke="${OL}"/>`+fill('M18,-46 Q24,-70 32,-74 L40,-68 Q30,-60 26,-42Z',c,.8)+fill('M30,-76 Q38,-80 46,-70 L44,-66 Q38,-66 32,-70Z',c,.8)+ln('M32,-78 Q30,-92 34,-102 M36,-78 Q38,-92 44,-100',OL,1.4)+`<circle cx="38" cy="-73" r="1" fill="${OL}"/>`+limb('M-14,-32 L-34,-12 L-42,-14',c,4.6)+limb('M14,-32 L34,-46 L48,-40',c,4.6)+dots(0,1,0,0)+[[-10,-44],[0,-38],[8,-46],[-4,-48]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.8" fill="#fbf6ea"/>`).join(''))}
+function elephant(x,y,s,o={}){const c=o.col||'#e9e6e0',d=shade(c,.84);return G(`translate(${x} ${y}) scale(${o.flip?-s:s} ${s})`,limb('M-30,-30 L-30,-2',d,12)+limb('M22,-30 L22,-2',d,12)+`<ellipse cx="-4" cy="-48" rx="42" ry="28" fill="${c}" stroke="${OL}"/>`+limb('M-18,-30 L-18,-2',c,12)+limb('M30,-30 L32,-2',c,12)+fill('M26,-78 Q52,-84 56,-56 Q56,-40 44,-34 Q30,-40 24,-58Z',c,1)+fill('M30,-74 Q14,-76 14,-52 Q20,-40 32,-46Z',d,.8)+limb('M54,-54 Q70,-72 62,-96'+(o.pot?'':' Q58,-104 64,-108'),c,8)+(o.pot?G('translate(62 -104) rotate(-30)',fill('M-7,-2 Q-9,8 0,9 Q9,8 7,-2 L5,-5 L-5,-5Z',GOLD,.7))+ln('M66,-108 Q84,-130 '+o.pot,'#5a9ad8',3,'opacity=".85"')+ln('M66,-108 Q84,-130 '+o.pot,'#e6f4ff',1):'')+ln('M50,-44 L60,-36',OL,3.4)+ln('M50,-44 L59,-37','#fbf6ea',2.2)+`<circle cx="44" cy="-62" r="1.8" fill="${OL}"/>`+fill('M-26,-76 L20,-76 L22,-38 L-28,-38Z',o.cloth||RED,.8)+ln('M-28,-40 H22',GOLD,2.4)+`<circle cx="-3" cy="-58" r="5" fill="${GOLD}"/>`)}
+function peacock(x,y,s,o={}){let t='';for(let i=0;i<11;i++){const a=-Math.PI*.95+i*Math.PI*.9/10;t+=`<path d="M0,-20 L${f(Math.cos(a)*46)},${f(-20+Math.sin(a)*46)}" stroke="#2f7a5a" stroke-width="1"/><ellipse cx="${f(Math.cos(a)*44)}" cy="${f(-20+Math.sin(a)*44)}" rx="4.6" ry="6.4" fill="#2f8a5a" transform="rotate(${f(a*180/Math.PI+90)} ${f(Math.cos(a)*44)} ${f(-20+Math.sin(a)*44)})"/><circle cx="${f(Math.cos(a)*44)}" cy="${f(-20+Math.sin(a)*44)}" r="2.4" fill="#1d4fa8" stroke="${GOLD}" stroke-width=".8"/>`}
+ return G(`translate(${x} ${y}) scale(${o.flip?-s:s} ${s})`,(o.fan===false?fill('M-6,-14 L-50,-6 L-48,-2 L-4,-8Z','#2f8a5a',.6):t)+ln('M-2,-8 L-4,0 M4,-8 L4,0','#8a7a5a',1.4)+fill('M-10,-10 Q-12,-26 0,-28 Q10,-26 8,-12 Q4,-6 -10,-10Z','#1d4fa8',.8)+ln('M2,-26 Q6,-40 4,-48',OL,4.4)+ln('M2,-26 Q6,-40 4,-48','#1d4fa8',3)+`<circle cx="5" cy="-50" r="3.4" fill="#1d4fa8" stroke="${OL}" stroke-width=".6"/>`+fill('M8,-51 L13,-49 L8,-48Z',GOLD,.4)+ln('M4,-54 l-2,-6 M5,-54 l1,-6 M6,-54 l3,-5','#1d4fa8',.8))}
+function chariot(x,y,s,o={}){const c=o.col||'#c8343c';return G(`translate(${x} ${y}) scale(${o.flip?-s:s} ${s})`,ln('M30,-34 L110,-44',OL,4)+ln('M30,-34 L110,-44','#8a5a2a',2.6)+fill('M-40,-30 L36,-30 L44,-70 L-30,-74Z',c,1)+ln('M-36,-40 H40 M-34,-62 H42',GOLD,2)+[-24,-8,8,24].map(v=>`<circle cx="${v}" cy="-51" r="3" fill="${GOLD}"/>`).join('')+`<circle cx="-6" cy="-24" r="24" fill="none" stroke="${OL}" stroke-width="5.4"/><circle cx="-6" cy="-24" r="24" fill="none" stroke="${GOLD}" stroke-width="3.6"/>`+Array.from({length:8},(_,i)=>`<line x1="-6" y1="-24" x2="${f(-6+Math.cos(i*Math.PI/4)*22)}" y2="${f(-24+Math.sin(i*Math.PI/4)*22)}" stroke="${OL}" stroke-width="1.6"/>`).join('')+`<circle cx="-6" cy="-24" r="4" fill="${RED}" stroke="${OL}"/>`)}
+
+/* ---------- suit emblems (absolute) ---------- */
+const EMB={T:(x,y,k)=>item('T',x,y+10*k,0,k),K:(x,y,k)=>G(`translate(${f(x)} ${f(y)})`,kalashaE(k)),S:(x,y,k)=>item('S',x,y+26*k,0,k),M:(x,y,k)=>G(`translate(${f(x)} ${f(y)})`,coinE(k))};
+
+const KRISHNA=()=>{const sk='#3f6fb8',skd='#2c5292',ol='#121a36',gold='#e2b13c',yel='#f2c230';
+ const tree=(x,y)=>{let t=`<path d="M${x-5},${y} Q${x-3},${y-60} ${x},${y-110} Q${x+3},${y-60} ${x+6},${y}Z" fill="#4a2a18"/>`;const r=rng(x);for(let i=0;i<22;i++){const a=r()*Math.PI*2,d=r()*42;const cx=x+Math.cos(a)*d*1.1,cy=y-130+Math.sin(a)*d*.9;t+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(11+r()*6)}" fill="${r()>.5?'#1f4a2a':'#2a5e34'}" stroke="#14301c" stroke-width=".6"/>`;for(let j=0;j<3;j++)t+=`<circle cx="${f(cx-6+r()*12)}" cy="${f(cy-6+r()*12)}" r="1.4" fill="#f4d35e"/>`}return t};
+ const cow=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="${ol}" stroke-width=".9"><path d="M-22,-8 L-24,14 M-14,-4 L-15,16 M14,-4 L15,16 M22,-6 L22,14" stroke="#f3ead8" stroke-width="4"/><ellipse cx="0" cy="-10" rx="28" ry="14" fill="#f6f0e2"/><ellipse cx="8" cy="-14" rx="7" ry="5" fill="#b9814a" stroke="none"/><path d="M26,-14 Q36,-6 34,8" fill="none" stroke-width="1.4"/><path d="M-24,-16 Q-34,-30 -44,-28 Q-50,-22 -46,-14 Q-38,-8 -26,-6Z" fill="#f6f0e2"/><path d="M-36,-28 l-6,-6 l2,7Z" fill="#f6f0e2"/><path d="M-30,-26 l3,-5 M-37,-28 l-2,-5" stroke="${gold}" stroke-width="1.6"/><circle cx="-41" cy="-23" r="1.2" fill="${ol}"/><path d="M-30,-10 Q-24,-2 -30,2" fill="none" stroke="${C.crimson}" stroke-width="1.6"/><circle cx="-30" cy="3" r="2" fill="${gold}"/></g>`;
+ const arm=(pts,w)=>`<path d="M${pts}" stroke="${ol}" stroke-width="${w+1.6}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${pts}" stroke="${sk}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ return `<rect x="26" y="26" width="248" height="400" fill="#2f6a3c"/><rect x="26" y="26" width="248" height="120" fill="url(#gWarm)"/>`
+ +`<path d="M26 146 ${Array.from({length:13},(_,i)=>`Q${32+i*20},132 ${46+i*20},146`).join(' ')} V150 H26Z" fill="#f3ead8" opacity=".9"/>`
+ +`<circle cx="228" cy="92" r="13" fill="#f7b23b"/><circle cx="228" cy="92" r="17" fill="none" stroke="#f7b23b" stroke-width="1" opacity=".6"/>`
+ +(()=>{const r=rng(231);let s='';for(let i=0;i<60;i++)s+=`<circle cx="${f(30+r()*240)}" cy="${f(160+r()*190)}" r="1.6" fill="${r()>.5?'#f4d35e':'#f3ead8'}" opacity=".8"/>`;return s})()
+ +tree(236,372)+tree(52,330)
+ +`<rect x="26" y="406" width="248" height="18" fill="#28508a"/>`+Array.from({length:2},(_,j)=>Array.from({length:14},(_,i)=>`<path d="M${26+i*19+(j%2)*9},${414+j*7} q4.5,-5 9,0 q4.5,-5 9,0" stroke="#bfd6f2" stroke-width="1" fill="none"/>`).join('')).join('')
+ +`<path d="M26 406 Q150 400 274 406" stroke="#f3ead8" stroke-width="1.5" fill="none"/>`
+ +glow(142,186,60,'gGlow',.6)+`<circle cx="142" cy="184" r="33" fill="${gold}" opacity=".9"/><circle cx="142" cy="184" r="33" fill="none" stroke="${C.crimson}" stroke-width="1.5"/><circle cx="142" cy="184" r="29" fill="none" stroke="#fff3c4" stroke-width=".8" stroke-dasharray="2 2"/>`
+ /* peacock feather */
+ +`<path d="M134 150 Q124 126 116 104" stroke="${ol}" stroke-width="1.4" fill="none"/>${[0,1,2,3,4,5].map(i=>`<path d="M${128-i*2.2},${140-i*6} l-7,-3 M${128-i*2.2},${140-i*6} l5,-6" stroke="#2f8a5a" stroke-width="1"/>`).join('')}<ellipse cx="115" cy="101" rx="8" ry="11" fill="#2f8a5a" transform="rotate(-25 115 101)"/><ellipse cx="115" cy="102" rx="5" ry="7" fill="${gold}" transform="rotate(-25 115 102)"/><ellipse cx="115" cy="103" rx="3" ry="4.5" fill="#1d4fa8" transform="rotate(-25 115 103)"/><ellipse cx="115.5" cy="104" rx="1.4" ry="2" fill="#0a1430" transform="rotate(-25 115 104)"/>`
+ /* legs, tribhanga crossed */
+ +`<path d="M134 330 L136 396" stroke="${ol}" stroke-width="13.6" stroke-linecap="round"/><path d="M134 330 L136 396" stroke="${skd}" stroke-width="12" stroke-linecap="round"/><path d="M156 330 Q150 370 124 394" stroke="${ol}" stroke-width="13.6" fill="none" stroke-linecap="round"/><path d="M156 330 Q150 370 124 394" stroke="${sk}" stroke-width="12" fill="none" stroke-linecap="round"/>`
+ +`<path d="M128 398 Q138 394 148 400 L128 402Z M112 396 Q118 390 130 394 L128 400 L110 400Z" fill="${sk}" stroke="${ol}" stroke-width=".8"/><path d="M130 388 h12 M120 386 l10 4" stroke="${gold}" stroke-width="2.4"/><path d="M110 400 Q124 397 150 402" stroke="#c8343c" stroke-width="1.2" fill="none"/>`
+ /* dhoti */
+ +`<path d="M124 274 L166 274 L178 336 Q160 344 146 336 Q132 344 116 338Z" fill="${yel}" stroke="${ol}" stroke-width="1"/><path d="M132 290 Q134 316 128 336 M146 284 V334 M160 290 Q160 316 168 338" stroke="#c9952a" stroke-width="1" fill="none"/>`
+ +`<path d="M140 274 L152 274 L156 352 L146 360 L136 352Z" fill="#c8343c" stroke="${ol}" stroke-width=".8"/><path d="M137 346 L146 354 L155 346" stroke="${gold}" stroke-width="2" fill="none"/>`
+ +`<path d="M120 272 Q146 280 170 270 L170 278 Q146 288 120 280Z" fill="#e05a8a" stroke="${ol}" stroke-width=".8"/>`
+ /* torso */
+ +`<path d="M118 226 Q144 218 170 226 L164 276 L124 276Z" fill="${sk}" stroke="${ol}" stroke-width="1"/><path d="M124 244 Q130 262 128 272" stroke="${skd}" stroke-width="2" fill="none"/>`
+ +`<path d="M126 228 Q144 248 162 228" stroke="${gold}" stroke-width="2.4" fill="none"/><path d="M128 230 Q144 256 160 230" stroke="#f3ead8" stroke-width="1.4" fill="none" stroke-dasharray="1.5 2"/>`
+ +`<path d="M122 230 Q116 300 140 340 Q150 350 160 340 Q176 300 166 230" stroke="#f3ead8" stroke-width="5" fill="none"/>${Array.from({length:18},(_,i)=>{const t=i/17,x=(1-t)*(1-t)*(1-t)*122+3*(1-t)*(1-t)*t*116+3*(1-t)*t*t*140+t*t*t*150;const y=(1-t)**3*230+3*(1-t)**2*t*300+3*(1-t)*t*t*340+t**3*346;return `<circle cx="${f(x)}" cy="${f(y)}" r="2" fill="${i%3?'#c8343c':gold}"/>`}).join('')}`
+ /* arms + flute */
+ +arm('168,228 194,226 210,204',10)+`<rect x="150" y="196" width="80" height="4.4" rx="2" fill="#8a4a1e" stroke="${ol}" stroke-width=".7" transform="rotate(6 150 198)"/>${[170,180,190,200].map(x=>`<circle cx="${x}" cy="${f(198+(x-150)*.105)}" r=".9" fill="${ol}"/>`).join('')}<path d="M222 205 l8 2 l-2 8 l-6 -3Z" fill="#c8343c"/>`
+ +arm('122,230 148,246 178,204',11)+`<path d="M186 224 l8 -2 M140 242 l8 4" stroke="${gold}" stroke-width="3"/><ellipse cx="178" cy="203" rx="6" ry="5" fill="${sk}" stroke="${ol}" stroke-width=".8"/><ellipse cx="210" cy="205" rx="5.5" ry="4.6" fill="${sk}" stroke="${ol}" stroke-width=".8"/>`
+ /* head in profile */
+ +`<path d="M140 206 L138 224 L152 224 L150 204Z" fill="${sk}" stroke="${ol}" stroke-width=".8"/>`
+ +`<path d="M124 170 Q118 200 120 224 Q128 222 134 210 Q130 192 132 176Z" fill="#0d0d18"/>`
+ +`<path d="M130 166 Q146 158 152 170 L153 180 Q158 185 160 189 L155.5 190.5 Q157 193.5 155 195.5 Q156.5 198 153 201 Q149 208 141 208 Q133 206 130 198 Q126 186 130 166Z" fill="${sk}" stroke="${ol}" stroke-width="1"/>`
+ +`<path d="M139 181 Q146 175 153 180.5 Q146 184 139 181Z" fill="#fbf6ea" stroke="${ol}" stroke-width=".7"/><circle cx="149.5" cy="180.4" r="1.9" fill="${ol}"/><path d="M137 180 L133 178" stroke="${ol}" stroke-width=".9"/><path d="M140 175 Q147 171 153 175" stroke="${ol}" stroke-width="1.2" fill="none"/><path d="M152.5 195.5 L156 195" stroke="#a8243a" stroke-width="1.6"/>`
+ +`<path d="M150 170 L150 160 M148 168 Q150 172 152 168" stroke="${gold}" stroke-width="1.2" fill="none"/><circle cx="150" cy="171" r="1" fill="#c8343c"/>`
+ +`<path d="M126 172 L128 152 Q140 140 154 152 L154 170 Q142 164 126 172Z" fill="${gold}" stroke="${ol}" stroke-width=".9"/>${[132,138,144,150].map(x=>`<circle cx="${x}" cy="160" r="1.5" fill="#c8343c"/>`).join('')}<path d="M128 152 Q141 136 154 152" stroke="#fff3c4" stroke-width=".8" fill="none"/>`
+ +`<circle cx="136" cy="191" r="4.2" fill="${gold}" stroke="${ol}" stroke-width=".7"/><circle cx="136" cy="191" r="1.6" fill="#c8343c"/><path d="M120 214 Q144 210 160 224" stroke="${gold}" stroke-width="2" fill="none"/>`
+ +cow(222,364,.9)+bird(70,120,5,'#7a3a1a')+bird(88,108,4,'#7a3a1a')
+ +`<g transform="translate(60 376)">${[0,1,2,3,4].map(i=>`<path d="M0,0 Q-6,-14 0,-20 Q6,-14 0,0Z" fill="#e99ab0" stroke="${ol}" stroke-width=".5" transform="rotate(${-40+i*20})"/>`).join('')}</g>`;
+};
+/* ---------- Major Arcana scenes ---------- */
+const BLUE='#3f6fb8',SHIVA='#a9c2d9';
+const MJ=[];
+MJ[0]=KRISHNA;
+MJ[1]=()=>grad(26,330,'#f6dfb0','#eec58a')+wall(60,330,'#b8402c')+archWin(122,330,160,250,'#f1dcb0')+`<path d="M42 330 V${330-250+80} Q42 ${330-250} 122 ${330-250-32} Q202 ${330-250} 202 ${330-250+80} V330" fill="none" stroke="${GOLD}" stroke-width="2"/>`
+ +[70,230].map(x=>ln(`M${x},26 V70`,GOLD,1)+item('lamp',x,82,0,1.4)).join('')
+ +floor(330)+`<rect x="40" y="366" width="150" height="22" fill="url(#carpet)"/>`
+ +god(116,384,236,{g:'e',skin:'#ec9f80',crown:'tall',belly:1,lower:'#f2c230',scarf:'#2a7a4a',
+   arms:[{e:[44,-150],h:[60,-128],it:'tusk',r:150},{e:[-18,-140],h:[-2,-118],it:'modak'},{e:[42,-196],h:[48,-222],it:'axe'},{e:[-34,-192],h:[-42,-216],it:'noose'}],legs:'seated'})
+ +fill('M166 340 H258 V352 H166Z','#7a3a1a',.8)+`<rect x="166" y="340" width="92" height="3" fill="${GOLD}"/><rect x="172" y="352" width="6" height="34" fill="#5a2a12"/><rect x="246" y="352" width="6" height="34" fill="#5a2a12"/>`
+ +item('book',190,336,0,1.1)+G('translate(214 326)',kalashaE(.5))+G('translate(234 329)',coinE(.55))+item('T',250,312,0,.38)+item('S',214,388,90,.7)
+ +mouse(80,404,1.3)+item('modak',58,400,0,.9);
+MJ[2]=()=>grad(26,330,'#f8efdc','#dce8ee')+crescent(150,74,10,'#f6f0d8')+stars(8,22,200,'#c9a24a')
+ +fill('M40 330 V110 H66 V330Z','#8a2a2a',.8)+fill('M36 110 H70 V100 H36Z',GOLD,.6)+fill('M234 330 V110 H260 V330Z','#f6f2e8',.8)+fill('M230 110 H264 V100 H230Z',GOLD,.6)
+ +water(330,424,'#6a9ac8','#e6f0fa')+pad(60,360)+pad(230,380)+lotusF(70,352,.9)+lotusF(246,392,.8,'#fbf6ea')
+ +G('translate(150 340)',[-70,-45,-20,20,45,70,0].map(a=>`<ellipse cx="0" cy="-16" rx="12" ry="26" fill="#fbf6ea" stroke="${OL}" stroke-width=".7" transform="rotate(${a})"/>`).join(''))
+ +god(150,336,232,{g:'f',skin:'#f3d9bd',lower:'#fbf6ea',top:'#fbf6ea',crown:'veil',veil:'#fbf6ea',band:GOLD,sash:'#f2c230',legs:'seated',
+   arms:[{e:[8,-150],h:[-30,-196]},{e:[-6,-140],h:[30,-136]},{e:[44,-196],h:[50,-222],it:'book'},{e:[-34,-196],h:[-40,-220],it:'mala'}],
+   mid:limb('M56,-117 L-52,-216','#9a5a24',3.6)+`<circle cx="60" cy="-112" r="17" fill="#b9742e" stroke="${OL}"/><circle cx="60" cy="-112" r="11" fill="none" stroke="${GOLD}" stroke-width="1.4"/><circle cx="-56" cy="-220" r="10" fill="#b9742e" stroke="${OL}"/>`+ln('M56,-117 L-52,-216','#fbf6ea',.5)+[-40,-28,-16,-4,8].map(v=>`<circle cx="${v}" cy="${f(-117-(56-v)*.917)}" r="1.4" fill="${GOLD}"/>`).join('')})
+ +swan(228,404,.95,{flip:true})+peacock(56,330,.6,{fan:false});
+MJ[3]=()=>grad(26,330,'#f9e3d6','#f4cdb4')+cloudband(70)+water(330,424,'#4a86b8','#d6ecfa')+pad(52,350)+pad(250,366)+lotusF(46,342,.9)+lotusF(252,358,.9)
+ +elephant(66,330,.5,{pot:'124,-220'})+elephant(234,330,.5,{flip:true,pot:'124,-220'})
+ +G('translate(150 398)',[-80,-55,-30,-10,10,30,55,80].map(a=>`<ellipse cx="0" cy="-18" rx="12" ry="28" fill="#f08cab" stroke="${OL}" stroke-width=".7" transform="rotate(${a})"/>`).join('')+`<ellipse cx="0" cy="-2" rx="40" ry="8" fill="#e05a8a" stroke="${OL}" stroke-width=".7"/>`)
+ +god(150,388,236,{g:'f',skin:'#e9b37c',lower:'#c8343c',top:'#c8343c',crown:'veil',veil:'#e05a8a',band:GOLD,sash:GOLD,
+   arms:[{e:[42,-150],h:[48,-174]},{e:[-16,-144],h:[0,-122],it:'coins'},{e:[42,-196],h:[48,-224],it:'lotus'},{e:[-34,-196],h:[-40,-222],it:'lotus'}]})
+ +[[112,404],[120,410],[106,414],[128,416],[116,418]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${GOLD}" stroke="${OL}" stroke-width=".5"/>`).join('');
+MJ[4]=()=>wall(26,320,'#a8322a')+[[66,250],[234,250]].map(([x,y])=>archWin(x,y,34,90,'#f1dcb0')+`<rect x="${x-17}" y="${y}" width="34" height="4" fill="${GOLD}"/>`).join('')+fill('M26 26 H274 V44 H26Z',GOLD,.6)
+ +`<rect x="26" y="320" width="248" height="104" fill="url(#carpet)"/><path d="M26 320H274" stroke="${GOLD}" stroke-width="3"/>`
+ +chhatra(130,92,1)+takht(130,372,150)+bolster(70,356)
+ +god(130,358,232,{skin:BLUE,crown:'mukut',lower:'#f2c230',garland:1,legs:'seated',arms:[{e:[42,-150],h:[46,-176],it:'bow',under:1},{e:[-14,-140],h:[8,-120],it:'arrow',r:-20}]})
+ +god(236,404,170,{flip:true,halo:false,crown:'turban',turban:'#f2c230',dress:'robe',robe:'#fbf6ea',mous:1,skin:'#d9a07a',arms:[{e:[30,-150],h:[34,-178],it:'chamar'},{e:[-18,-142],h:[-14,-116]}]});
+MJ[5]=()=>grad(26,300,'#f8e7b6','#f2cf7a')+glow(234,74,30,'gGlow',1)+`<circle cx="234" cy="74" r="9" fill="#f7c23b"/>`+hills(300,'#b98a4a',5,30)+mtree(150,296,1.55,'#1f4a2a','#2a5e34',null,51)
+ +rect(300,424,'#5a8a3a')+flowers(30,52,320,420)+takht(150,330,120,'#c9b58a')
+ +god(150,316,212,{skin:'#f0c860',crown:'topknot',hair:'#f3efe4',beard:'#f3efe4',mous:1,lower:'#e8a33a',scarf:'#f6e7b0',thread:1,legs:'seated',arms:[{e:[42,-160],h:[48,-188]},{e:[-12,-138],h:[8,-118],it:'book'}]})
+ +[[64,false],[236,true]].map(([x,fl])=>god(x,412,124,{flip:fl,halo:false,legs:'kneel',skin:'#d9a07a',crown:'topknot',hair:'#1a1010',lower:'#fbf6ea',sash:'#e8a33a',arms:[{e:[30,-148],h:[24,-172]},{e:[-4,-146],h:[22,-170]}]})).join('');
+MJ[6]=()=>grad(26,330,'#8e86a6','#e2d2c8')+darkcloud(70,60,1)+darkcloud(200,52,1.2)+darkcloud(250,120,.8)+bolt(232,40,.45)
+ +rect(330,424,'#3f7a3a')+flowers(26,61,340,420)
+ +`<path d="M26 92 Q150 76 274 104 L274 116 Q150 90 26 104Z" fill="#4a2a18"/>`+mtree(60,190,.8,'#1f4a2a','#2a5e34','#f4d35e',62)+mtree(240,196,.8,'#1f4a2a','#2a5e34','#f4d35e',63)
+ +ln('M92,96 V300 M208,98 V300',RED,1.6)+ln('M92,96 V300 M208,98 V300',GOLD,.6,'stroke-dasharray="3 3"')+fill('M80 300 H220 V310 H80Z',RED,.8)+ln('M82,305 H218',GOLD,1.4)
+ +god(120,301,172,{skin:BLUE,crown:'mukut',feather:1,lower:'#f2c230',garland:1,legs:'seated',arms:[{e:[40,-150],h:[56,-168],it:'lotus'},{e:[-20,-150],h:[-42,-184]}]})
+ +god(180,301,166,{flip:true,g:'f',skin:'#f2d2b4',lower:'#e05a8a',top:'#e05a8a',crown:'veil',veil:'#f2c230',band:GOLD,legs:'seated',arms:[{e:[38,-150],h:[52,-170]},{e:[-20,-150],h:[-42,-184]}]})
+ +peacock(62,408,.9)+peacock(236,408,.8,{flip:true,fan:false})+rainL(90,64,'#f3f0f8',.55);
+MJ[7]=()=>grad(26,340,'#f6d8a0','#eea866')+darkcloud(80,90,1,'#8a6a5a')+darkcloud(210,70,1.1,'#8a6a5a')+(()=>{const r=rng(71);let s='';for(let i=0;i<14;i++){const x=40+r()*220,y=80+r()*160;s+=item('arrow',x,y,-20-r()*20,.45)}return s})()
+ +rect(340,424,'#c9a46a')+dots(30,72,350,420,['#a8844a'])+[[46,250],[254,240]].map(([x,y])=>item('flag',x,y+60,0,1)).join('')
+ +chariot(96,406,.95,{col:'#b8302a'})+ln('M60,336 V250',OL,2.6)+fill('M60 250 L92 258 L60 268Z','#f08a2a',.7)+`<circle cx="72" cy="259" r="4" fill="#fbf6ea"/>`
+ +god(80,377,150,{skin:'#d9a07a',crown:'mukut',lower:'#fbf6ea',mous:1,arms:[{e:[40,-150],h:[46,-170],it:'bow',under:1},{e:[-14,-140],h:[14,-160],it:'arrow'}]})
+ +horse(198,404,.6)+horse(214,412,.6,{cloth:'#2a6ab0'})
+ +god(128,342,112,{skin:BLUE,crown:'mukut',feather:1,lower:'#f2c230',legs:'seated',arms:[{e:[36,-150],h:[52,-140]},{e:[-6,-140],h:[40,-130]}]})
+ +ln('M150,317 Q200,330 246,349 M150,317 Q206,334 262,357',OL,.9);
+MJ[8]=()=>grad(26,360,'#f7c27a','#f8e2b8')+peak(80,330,160,170,'#c9a8a0')+peak(220,330,180,200,'#b8988e')+rect(350,424,'#d9b77a')+flowers(20,81,360,420)
+ +lion(150,404,1.05)
+ +god(142,346,200,{g:'f',skin:'#f0c27a',lower:'#c8343c',top:'#c8343c',crown:'tall',band:GOLD,legs:'seated',
+   arms:[{e:[42,-150],h:[56,-170],it:'trishul'},{e:[-16,-150],h:[-8,-170]},{e:[44,-190],h:[56,-214],it:'chakra'},{e:[-34,-190],h:[-44,-214],it:'conch'},{e:[48,-168],h:[66,-188],it:'sword'},{e:[-38,-168],h:[-54,-186],it:'shield'}]});
+MJ[9]=()=>grad(26,320,'#cfdde8','#f3ecdf')+peak(150,320,260,230,'#d9e2ec')+peak(60,320,120,110,'#c4cfdc')+peak(244,320,110,120,'#c4cfdc')+rect(320,424,'#eef1f4')+dots(40,91,40,420,['#ffffff'],1.2)
+ +fill('M70 384 Q60 360 90 356 L210 356 Q240 360 230 384 Q150 396 70 384Z','#e08a2a',.8)+[90,120,150,180,210].map(x=>ln(`M${x},358 q4,12 0,24`,OL,1.6)).join('')
+ +god(150,380,232,{skin:SHIVA,crown:'jata',snake:1,dress:'tiger',closed:1,third:1,haloC:'#f6f0d8',legs:'seated',arms:[{e:[34,-138],h:[14,-120]},{e:[-18,-136],h:[10,-118]}],chest:item('mala',4,-176,0,1.2)})
+ +item('T',234,350,0,1.15)+bull(70,412,.85);
+MJ[10]=()=>grad(26,352,'#dfe6f4','#f6ecd8')+curlcloud(60,70,.8)+curlcloud(238,280,.7)+water(352,424,'#e8eef2','#9fb4c8')
+ +glow(196,150,90,'gGlow',.8)+item('chakra',196,150,0,3.3)+Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${f(196+Math.cos(a)*68)}" cy="${f(150+Math.sin(a)*68)}" r="2.2" fill="${RED}"/>`}).join('')
+ +god(116,394,250,{skin:BLUE,crown:'tall',lower:'#f2c230',garland:1,arms:[{e:[44,-200],h:[66,-236]},{e:[-16,-142],h:[4,-120],it:'lotus'},{e:[48,-150],h:[54,-124],it:'gada'},{e:[-36,-190],h:[-42,-214],it:'conch'}]})
+ +ln('M40,400 Q90,388 140,402 M170,396 Q220,388 262,398','#fbf6ea',2);
+MJ[11]=()=>grad(26,360,'#c9c2d6','#efe2cc')+`<circle cx="226" cy="80" r="14" fill="#d9b77a" stroke="${OL}" stroke-width=".7"/><ellipse cx="226" cy="80" rx="26" ry="6" fill="none" stroke="#a9855a" stroke-width="2" transform="rotate(-18 226 80)"/>`+stars(10,111,160,'#8a7a9a')
+ +hills(360,'#8a7a7a',112,24)+rect(370,424,'#6a5a5a')+dots(20,113,376,420,['#8a7a7a'])
+ +crow(142,404,1.6)
+ +god(134,314,180,{skin:'#3b4157',crown:'mukut',lower:'#2a3a7a',sash:'#1d4fa8',band:'#6a7ac8',legs:'seated',arms:[{e:[42,-160],h:[50,-188],it:'scales'},{e:[-16,-142],h:[4,-124],it:'sword'}]});
+MJ[12]=()=>grad(26,330,'#e9905a','#f6dcae')+sunDisc(222,262,20)+birds(6,121,50,80,200,150,3,6,'#3a1a10')
+ +rect(330,424,'#b98a5a')+dots(30,122,340,420,['#9a6a3a'])+G('translate(64 360) rotate(-14)',`<circle r="22" fill="none" stroke="${OL}" stroke-width="4"/>`+Array.from({length:6},(_,i)=>`<line x1="0" y1="0" x2="${f(Math.cos(i)*20)}" y2="${f(Math.sin(i)*20)}" stroke="${OL}" stroke-width="1.6"/>`).join(''))+item('flag',246,330,8,1)
+ +(()=>{let s='';const r=rng(123);for(let x=58;x<250;x+=6){const t=x+(r()*6-3);s+=ln(`M${f(t)},378 L${x},336`,'#8a5a2a',1.1)+ln(`M${f(t)},378 l-3,-6 M${f(t)},378 l3,-6`,RED,.8)}return s})()
+ +god(250,338,200,{rot:-90,halo:false,skin:'#e8c29a',beard:'#f3efe4',mous:1,crown:'topknot',hair:'#f3efe4',lower:'#fbf6ea',sash:'#e2b13c',arms:[{e:[30,-150],h:[6,-158]},{e:[-16,-150],h:[10,-164]}]});
+MJ[13]=()=>grad(26,372,'#5a3a5a','#e0905a')+birds(8,131,40,70,240,170,3,6,'#1a0a10')+fort(300,'#7a4a4a',132)+rect(300,372,'#8a5a4a')
+ +flames(40,96,370,34,133)+water(372,424,'#3a4a7a','#d9a07a')+[60,110,170,230].map((x,i)=>item('lamp',x,392+(i%2)*14,0,.9)).join('')
+ +buffalo(152,388,1.05)
+ +god(140,310,190,{skin:'#4d6b57',crown:'mukut',lower:'#c8343c',mous:1,legs:'seated',arms:[{e:[42,-160],h:[52,-186],it:'noose'},{e:[-16,-142],h:[4,-124],it:'gada'}]});
+MJ[14]=()=>grad(26,340,'#f6d6dc','#f6ecd6')+moonDisc(64,76,12)
+ +fill('M176 340 Q186 200 226 168 Q262 190 274 250 V340Z','#8a7a5a',1)+[0,1,2,3].map(i=>ln(`M180,${300-i*34} Q226,${284-i*34} 274,${300-i*34}`,'#2a7a4a',6)+ln(`M180,${300-i*34} Q226,${284-i*34} 274,${300-i*34}`,'#4aa06a',4)).join('')+fill('M174 304 Q166 296 172 288 Q180 294 176 304Z','#4aa06a',.6)
+ +water(340,424,'#5a9ac0','#e8f2fa')+fill('M70 404 Q110 390 160 404 Z','#8a7a5a',.8)
+ +god(116,404,248,{g:'f',skin:'#f3d0b0',lower:'#7a4aa0',top:'#7a4aa0',crown:'veil',veil:'#f2a33a',band:GOLD,arms:[{e:[52,-150],h:[12,-164],it:'pot'},{e:[-12,-138],h:[32,-118],it:'bowl'}]});
+MJ[15]=()=>grad(26,330,'#5a1a2a','#c8502a')+fort(330,'#e2b13c',151)+flames(26,274,330,40,152)+rect(330,424,'#4a2a2a')+dots(20,153,340,420,['#6a3a3a'])
+ +god(150,412,226,{skin:'#8d6448',crown:'mukut',mous:1,lower:'#2a7a4a',sash:'#e2b13c',halo:false,heads:ravanaHeads('#8d6448'),
+   arms:[{e:[44,-150],h:[54,-176],it:'sword'},{e:[-16,-144],h:[6,-128],it:'shield'},{e:[46,-190],h:[60,-212],it:'axe'},{e:[-36,-190],h:[-50,-212],it:'trishul'},{e:[50,-170],h:[70,-182],it:'gada'},{e:[-38,-168],h:[-58,-176],it:'noose'},{e:[48,-132],h:[66,-140]},{e:[-34,-136],h:[-50,-140]}]});
+MJ[16]=()=>grad(26,404,'#6a5a7a','#e9c8a0')+darkcloud(70,70,1.2,'#4a4058')+darkcloud(210,60,1.3,'#4a4058')+bolt(58,80,.6)+bolt(236,96,.55)
+ +[40,250].map((x,i)=>G(`rotate(${i?8:-8} ${x} 404)`,fill(`M${x-8} 404 V200 H${x+8} V404Z`,'#e9d8b6',.8)+fill(`M${x-12} 200 H${x+12} V190 H${x-12}Z`,GOLD,.6))).join('')
+ +G('rotate(-12 106 404)',fill('M92 404 V196 L104 210 L98 226 L110 244 L102 262 L112 290 L106 320 L114 404Z','#e6d2a8',.9))+G('rotate(12 194 404)',fill('M208 404 V196 L196 214 L204 232 L192 250 L200 270 L190 300 L196 330 L186 404Z','#e6d2a8',.9))
+ +(()=>{const r=rng(161);let s='';for(let i=0;i<14;i++){const x=80+r()*140,y=120+r()*120;s+=`<rect x="${f(x)}" y="${f(y)}" width="${f(4+r()*8)}" height="${f(3+r()*6)}" fill="#e6d2a8" stroke="${OL}" stroke-width=".5" transform="rotate(${f(r()*90)} ${f(x)} ${f(y)})"/>`}return s})()
+ +floor(404)
+ +god(150,404,250,{g:'l',legs:'stride',skin:'#e8b55a',lower:'#f2c230',garland:1,haloC:'#f08a2a',arms:[{e:[46,-160],h:[64,-148]},{e:[-20,-150],h:[-36,-130]},{e:[42,-196],h:[52,-222],it:'chakra'},{e:[-34,-196],h:[-42,-222],it:'conch'}]});
+MJ[17]=()=>grad(26,380,'#3e3e70','#a6a2cc')+stars(50,171,360,'#fff6e0')+glow(86,84,46,'gGlowW',.9)+star8(86,84,26,'#fff6e0')+[[50,150],[130,60],[230,70],[250,150],[180,120],[60,230],[236,230]].map(([x,y])=>star8(x,y,7,'#fff6e0')).join('')
+ +peak(80,380,160,120,'#d9e2ec')+peak(230,380,150,100,'#c4cfdc')+rect(380,424,'#eef1f4')
+ +`<path d="M26 36 C80 56 150 92 190 178 L206 178 C170 86 100 40 46 26 Z" fill="#cfe8ff" stroke="#fff" stroke-width="1" opacity=".95"/>`+[0,1,2,3,4].map(i=>ln(`M${50+i*28},${38+i*24+i*i*2} q6,-4 12,0`,'#6a9ac8',1)).join('')
+ +god(112,104,64,{g:'f',halo:false,skin:'#f3d0b0',lower:'#2a7ab0',top:'#2a7ab0',crown:'veil',veil:'#fbf6ea',rot:28})
+ +god(198,404,222,{skin:SHIVA,crown:'jata',snake:1,dress:'tiger',third:1,arms:[{e:[40,-196],h:[38,-232]},{e:[-16,-142],h:[0,-120],it:'trishul'}]});
+MJ[18]=()=>grad(26,360,'#4a4478','#b9aed6')+stars(40,181,300,'#fff6e0')+moonDisc(156,136,50)+curlcloud(70,200,.8,'#e9e4f4')+curlcloud(240,230,.7,'#e9e4f4')
+ +water(360,424,'#5a5a9a','#d9d6f0')+lotusF(60,384,.9,'#fbf6ea')+lotusF(240,404,.9,'#fbf6ea')+pad(150,410)
+ +antelope(214,338,.9)+antelope(228,350,.9)+ln('M116,314 Q170,300 238,306',OL,.8)
+ +chariot(104,348,.8,{col:'#d8dde6'})
+ +god(102,316,130,{skin:'#eef0f4',crown:'mukut',lower:'#fbf6ea',sash:'#9a9ad8',band:'#9a9ad8',legs:'seated',arms:[{e:[40,-160],h:[48,-186],it:'lotus'},{e:[-14,-142],h:[10,-124],it:'gada'}]});
+MJ[19]=()=>grad(26,380,'#f6b84a','#f9e6be')+sunDisc(130,160,46)+curlcloud(234,90,.9)+curlcloud(54,260,.7)
+ +rect(380,424,'#e2b06a')+dots(20,191,384,420,['#c98a3a'])
+ +horse(198,384,.55)+horse(212,392,.55,{cloth:'#2a6ab0'})+horse(226,402,.55,{cloth:'#f2c230'})
+ +chariot(96,396,.9,{col:'#e2b13c'})
+ +god(96,358,150,{skin:'#e8925a',crown:'tall',lower:'#c8343c',haloC:'#f7c23b',legs:'seated',arms:[{e:[40,-190],h:[46,-218],it:'lotus'},{e:[-30,-190],h:[-36,-218],it:'lotus'}]})
+ +ln('M110,330 Q170,330 238,334',OL,.8);
+MJ[20]=()=>grad(26,384,'#7a6a8a','#f3dcae')+darkcloud(60,60,1.3,'#4a4058')+darkcloud(240,70,1.3,'#4a4058')+`<polygon points="130,26 170,26 240,384 60,384" fill="#fff3c4" opacity=".35"/>`+glow(150,60,60,'gGlowW',.9)
+ +rect(384,424,'#8a7a6a')
+ +horse(142,384,1)
+ +god(138,392,200,{legs:'ride',skin:'#f0cfae',crown:'mukut',lower:'#fbf6ea',sash:RED,arms:[{e:[40,-196],h:[46,-234],it:'sword'},{e:[-6,-150],h:[26,-136]}]})
+ +[[44,false],[256,true]].map(([x,fl])=>god(x,422,72,{flip:fl,halo:false,skin:'#d9a07a',lower:'#fbf6ea',arms:[{e:[34,-196],h:[38,-232]},{e:[-20,-196],h:[-24,-232]}]})).join('');
+MJ[21]=()=>grad(26,424,'#f6e2b8','#efd09a')
+ +(()=>{let s='';for(let i=0;i<40;i++){const a=i/40*Math.PI*2,x=150+Math.cos(a)*98,y=246+Math.sin(a)*104;s+=G(`translate(${f(x)} ${f(y)}) rotate(${f(a*180/Math.PI+90)})`,`<path d="M-5,0 Q-6,-8 0,-16 Q6,-8 5,0Z" fill="${i%2?'#f08a2a':'#f7c23b'}" stroke="${RED}" stroke-width=".5"/>`)}return s})()
+ +`<ellipse cx="150" cy="246" rx="98" ry="104" fill="none" stroke="${OL}" stroke-width="7"/><ellipse cx="150" cy="246" rx="98" ry="104" fill="none" stroke="${GOLD}" stroke-width="5"/>`
+ +G('translate(150 372)',[-70,-45,-20,20,45,70,0].map(a=>`<ellipse cx="0" cy="-8" rx="10" ry="20" fill="#f08cab" stroke="${OL}" stroke-width=".6" transform="rotate(${a})"/>`).join('')+fill('M-60,0 H60 V12 H-60Z','#b9874a',.8))
+ +god(178,370,64,{rot:-90,halo:false,skin:'#4a4a5a',lower:'#c8343c',crown:'none'})
+ +god(146,366,226,{legs:'dance',skin:'#c29052',crown:'jata',locks:1,snake:1,dress:'tiger',third:1,halo:false,
+   arms:[{e:[40,-150],h:[54,-126]},{e:[-20,-150],h:[-6,-170]},{e:[48,-196],h:[62,-214],it:'damaru'},{e:[-36,-196],h:[-50,-212],it:'fire'}]})
+ +EMB.T(62,156,.42)+EMB.K(240,168,.75)+EMB.S(56,396,.5)+EMB.M(246,404,.8);
+
+const MAJ=[
+['बाल','Bāla','The Child','The Fool','Krishna, the wandering cowherd',['play','innocence','beginnings','leela'],'A new beginning taken in a spirit of play. Follow joy and curiosity; trust the path to unfold as you walk it, the way the young cowherd wanders the forest with nothing but a flute.','Carelessness and distraction: playing when something real needs attention, or losing your sense of wonder by taking everything too seriously.','Young Krishna in tribhanga pose under a kadamba tree by the Yamuna, peacock feather in his crown, flute at his lips, a calf turning to listen. The divine leela, life as play, is the Fool\'s spirit exactly.'],
+['मायावी','Māyāvī','The Magician','The Magician','Ganesha, scribe of the Mahabharata',['skill','will','beginnings'],'Every tool you need is already in front of you. Focus your will, begin, and let skill turn intention into something real.','Scattered talent, obstacles you created yourself, or cleverness used to deceive rather than to build.','Ganesha, remover of obstacles and lord of beginnings, writes the Mahabharata with his own broken tusk. On his desk lie the four suits of this deck: trident, pot, sword and coin.'],
+['रहस्य','Rahasya','The Mystery','The High Priestess','Saraswati, goddess of knowledge',['intuition','wisdom','inner voice'],'Intuition and hidden knowledge. Be still, study, and listen; the answer is already sounding inside you.','Ignoring your inner voice, secrets kept too long, knowledge sought for show rather than understanding.','Saraswati sits on a white lotus between a dark pillar and a light one, playing the veena, holding the Vedas and a rosary, her swan resting on the water.'],
+['सम्राज्ञी','Samrājñī','The Empress','The Empress','Lakshmi, goddess of abundance',['abundance','beauty','nurture'],'Abundance, beauty and fertility. What you tend will flourish; receive good fortune and share it.','Creative or material drought, smothering care, or forgetting to nourish yourself.','Gaja Lakshmi stands on a pink lotus as two white elephants pour water over her, gold coins falling from her open hand.'],
+['सम्राट्','Samrāṭ','The Emperor','The Emperor','Rama, the righteous king',['order','duty','leadership'],'Structure, duty and leadership used for the good of all. Build stable foundations and keep your word.','Rigidity, control for its own sake, or authority that has forgotten whom it serves.','Rama, the ideal king of dharma, sits enthroned beneath the royal parasol with his bow, attended by a courtier with a fly-whisk.'],
+['गुरु','Guru','The Teacher','The Hierophant','Brihaspati, guru of the gods',['tradition','teaching','lineage'],'Teachers, tradition and learning; wisdom handed down through a lineage. Seek guidance or offer it.','Dogma, empty ritual, or a teacher you have outgrown; the need to find your own way.','Brihaspati, golden teacher of the devas and lord of the planet Jupiter, instructs two students beneath a banyan tree.'],
+['प्रेम','Prema','Love','The Lovers','Radha and Krishna on the swing',['union','choice','devotion'],'Deep love, union and a choice made with the heart; two souls in harmony.','Imbalance, a love out of tune, or a choice you keep avoiding.','In the monsoon, Radha and Krishna share a swing under a kadamba branch while peacocks dance below: the classic image of divine love.'],
+['रथ','Ratha','The Chariot','The Chariot','Krishna driving Arjuna at Kurukshetra',['willpower','direction','victory'],'Willpower and focus win the day. Take the reins, choose your direction and move.','Losing control, being pulled two ways, force without direction.','At Kurukshetra, Krishna takes the reins of Arjuna\'s chariot. The warrior holds the bow, the god holds the direction.'],
+['शक्ति','Śakti','Power','Strength','Durga riding her lion',['courage','grace','inner power'],'Courage and inner strength held with calm. Power that is gentle and steady overcomes what force cannot.','Self-doubt, rage, or power that has slipped out of your hands.','Durga rides her lion, serene, each of her many hands holding a weapon the gods gave her. Strength without strain.'],
+['तपस्वी','Tapasvī','The Ascetic','The Hermit','Shiva meditating on Kailash',['solitude','reflection','inner light'],'Withdraw to reflect. Solitude, meditation and inner guidance will show you the way.','Isolation, loneliness, or refusing to come back down the mountain.','Shiva sits in deep meditation on Mount Kailash on a tiger skin, eyes closed, serpent at his throat, Nandi waiting nearby.'],
+['कालचक्र','Kālacakra','Wheel of Time','Wheel of Fortune','Vishnu and the Sudarshana chakra',['cycles','fate','turning point'],'The wheel turns: cycles, luck and turning points. Move with the change rather than against it.','Resisting change, a run of bad luck, or repeating the same old cycle.','Above the ocean of milk, Vishnu sets the blazing Sudarshana chakra spinning: the wheel of time that turns all fortunes.'],
+['न्याय','Nyāya','Justice','Justice','Shani, lord of karma',['karma','truth','fairness'],'Cause and effect, truth and fair judgement. You reap what you sow; act with integrity.','Unfairness, evasion of responsibility, or a lesson you keep refusing to learn.','Shani, slow lord of Saturn and keeper of karma, rides his great crow holding the scales and the sword.'],
+['त्याग','Tyāga','Sacrifice','The Hanged Man','Bhishma on the bed of arrows',['surrender','pause','perspective'],'Surrender and pause. Letting go, waiting and seeing differently will bring what struggle cannot.','Stalling, needless martyrdom, or holding on past the point of meaning.','The great elder Bhishma lies upon a bed of arrows at Kurukshetra, choosing the moment of his own release and teaching until it comes.'],
+['मृत्यु','Mṛtyu','Death','Death','Yama on his buffalo',['endings','transformation','release'],'An ending that makes room for a new beginning. Release what is finished and let transformation happen.','Fear of change, clinging to what has already ended.','Yama, lord of dharma and of death, rides his buffalo at dusk beside the river where lamps float for the departed.'],
+['संयम','Saṃyama','Restraint','Temperance','Mohini pouring the amrit',['balance','patience','moderation'],'Balance, patience and the right measure. Blend opposites slowly and healing follows.','Excess, haste, or extremes that refuse to mix.','After the churning of the ocean, with Mount Mandara and the serpent Vasuki behind her, Mohini pours the nectar of immortality with perfect care.'],
+['अहंकार','Ahaṅkāra','Ego','The Devil','Ravana, the ten-headed king',['ego','attachment','desire'],'Attachment, pride and desire that bind you. Name the chain; it can be lifted.','Breaking free from what controls you, and reclaiming your power.','Ravana of the golden city of Lanka: ten heads of pride and twenty arms of grasping, brilliant and bound by his own desire.'],
+['प्रलय','Pralaya','Dissolution','The Tower','Narasimha bursting from the pillar',['upheaval','revelation','sudden change'],'Sudden upheaval that breaks false structures; a shock that reveals the truth.','Avoiding a needed collapse, or fearing change until it is forced on you.','Narasimha, half man and half lion, bursts from a palace pillar to protect his devotee: the moment the impossible breaks through.'],
+['तारा','Tārā','Star','The Star','Ganga descending into Shiva\'s hair',['hope','healing','grace'],'Hope, healing and renewal after hardship. Grace is pouring down; let it in.','Despair, disconnection, or losing faith that things can be healed.','The heavenly river Ganga falls from the stars and Shiva catches her in his matted hair so the earth can receive her without breaking.'],
+['चन्द्र','Candra','Moon','The Moon','Chandra in his antelope chariot',['intuition','dreams','illusion'],'Dreams, intuition and the unknown. Things are not as they seem; feel your way by moonlight.','Confusion clearing, fears revealed, or self-deception.','Chandra, the moon god, crosses the night sky in a silver chariot drawn by antelopes, lighting the lotus pond below.'],
+['सूर्य','Sūrya','Sun','The Sun','Surya and his seven horses',['joy','vitality','success'],'Joy, vitality and success. Warmth and clarity; let yourself shine.','Joy dimmed for a while, or overconfidence.','Surya rides his golden chariot drawn by seven horses across the morning sky, a lotus in each hand.'],
+['जागरण','Jāgaraṇa','Awakening','Judgement','Kalki on the white horse',['awakening','renewal','calling'],'Awakening and renewal. Answer the call, rise and begin again.','Self-doubt, or ignoring the call to change.','Kalki, the avatar still to come, rides a white horse with a raised sword as the clouds of an age part and people rise to meet the new light.'],
+['जगत्','Jagat','The World','The World','Nataraja, lord of the dance',['completion','wholeness','integration'],'Completion and wholeness. The cycle is fulfilled; you are in step with the whole.','Unfinished business, or closure that keeps slipping away.','Shiva as Nataraja dances inside a ring of fire, the drum of creation in one hand and the flame of dissolution in the other. The four suits sit in the corners.'],
+];
+
+/* ---------- Minor Arcana ---------- */
+const SU={
+ T:{dev:'त्रिशूल',tr:'Triśūla',en:'Trident',west:'Wands',el:'fire',lower:'#e8742a',robe:'#f6d68a',turban:'#c8343c',veil:'#c8343c',top:'#e8742a',sash:'#c8343c'},
+ K:{dev:'कलश',tr:'Kalaśa',en:'Sacred pot',west:'Cups',el:'water',lower:'#2a6ab0',robe:'#e6f0fa',turban:'#fbf6ea',veil:'#5a9ad0',top:'#2a6ab0',sash:'#5a9ad0'},
+ S:{dev:'खड्ग',tr:'Khaḍga',en:'Sword',west:'Swords',el:'air',lower:'#6a5a8a',robe:'#e2dcee',turban:'#9a8ac0',veil:'#9a8ac0',top:'#6a5a8a',sash:'#4a3a6a'},
+ M:{dev:'मुद्रा',tr:'Mudrā',en:'Coin',west:'Pentacles',el:'earth',lower:'#3d7a3a',robe:'#f6e7b0',turban:'#3d7a3a',veil:'#f2c230',top:'#3d7a3a',sash:'#e2b13c'},
+};
+const NUM=[['एक','Eka','One','Ace'],['द्वि','Dvi','Two','Two'],['त्रि','Tri','Three','Three'],['चतुर्','Catur','Four','Four'],['पञ्च','Pañca','Five','Five'],['षट्','Ṣaṭ','Six','Six'],['सप्त','Sapta','Seven','Seven'],['अष्ट','Aṣṭa','Eight','Eight'],['नव','Nava','Nine','Nine'],['दश','Daśa','Ten','Ten'],
+ ['कुमार','Kumāra','Prince','Page'],['अश्वारोही','Aśvārohī','Rider','Knight'],['राज्ञी','Rājñī','Queen','Queen'],['राजा','Rājā','King','King']];
+const CORNER=['कु','अश्व','राज्ञी','राजा'];
+
+/* people */
+const man=(x,su,o={})=>god(x,o.y||404,o.h||118,{halo:false,skin:'#d9a07a',crown:'turban',turban:SU[su].turban,lower:SU[su].lower,sash:SU[su].sash,mous:1,...o});
+const woman=(x,su,o={})=>god(x,o.y||404,o.h||114,{g:'f',halo:false,skin:'#f0cfae',crown:'veil',veil:SU[su].veil,lower:SU[su].lower,top:SU[su].top,band:GOLD,sash:GOLD,...o});
+const UP=(it,k=.8)=>[{e:[40,-180],h:[46,-210],it,k},{e:[-18,-142],h:[-14,-116]}];
+const BOTHUP=[{e:[34,-196],h:[38,-230]},{e:[-20,-196],h:[-24,-230]}];
+const HOLD=(it,k=.8)=>[{e:[32,-142],h:[34,-114]},{e:[-14,-140],h:[14,-128],it,k}];
+const FACE=[{e:[34,-160],h:[20,-204]},{e:[-14,-160],h:[12,-206]}];
+const FOLD=[{e:[30,-148],h:[22,-170]},{e:[-4,-146],h:[20,-168]}];
+
+/* backgrounds by suit, t = time of day 0..1 */
+function bgSuit(su,t,seed){
+ if(su==='T')return grad(26,330,mix('#f9e2b0','#ef9a5a',t),mix('#f8edd4','#f6c88a',t))+sunDisc(f(60+170*t),f(110+t*90),10,mix('#f7c23b','#e8603a',t))+hills(312,'#d99060',seed,30)+fort(318,'#e8b06a',seed)+rect(318,424,'#d9a35a')+dots(26,seed,330,420,['#c08040','#e8c080']);
+ if(su==='K')return grad(26,330,mix('#e6f0ee','#c9c6e6',t),mix('#f6f2e6','#f0e0d6',t))+curlcloud(70,f(80+t*20),.6)+mtree(52,300,.6,'#1f4a2a','#2a5e34','#f08cab',seed)+pavilion(244,320,.5)+rect(300,396,'#e2d2a6')+[316,336,356,376].map(y=>ln(`M26,${y} H274`,'#bfa878',1)).join('')+water(396,424,'#3a7ab8','#d6ecfa')+pad(250,410,.8)+lotusF(256,404,.6);
+ if(su==='S')return grad(26,330,mix('#ece8f2','#b9b2d0',t),mix('#f4f0ec','#d9d2e2',t))+[0,1,2,3].map(i=>ln(`M${40+i*30},${70+i*36} q40,-10 80,0 t80,0`,'#fbf8ff',1.4,'opacity=".8"')).join('')+peak(70,330,140,120,'#a49cb8')+peak(220,330,160,150,'#948cac')+rect(330,424,'#c4bccc')+dots(20,seed,336,420,['#a49cb8']);
+ return grad(26,300,mix('#f6ecc0','#f2b87a',t),mix('#faf2d6','#f6d8a6',t))+hills(300,'#8aa04a',seed,24)+mtree(56,300,.62,'#2f5a2a','#3d6e34','#f2c230',seed)+mtree(246,300,.6,'#2f5a2a','#3d6e34','#f2c230',seed+1)+rect(300,424,'#7aa04a')+[316,334,354,376,400].map(y=>ln(`M26,${y} Q150,${y-6} 274,${y}`,'#5a8a3a',1.2)).join('');
+}
+function pips(su,n,yTop=96,yBot=236,skip){const k={T:.46,K:.6,S:.48,M:.7}[su];let rows,ys;
+ if(su==='T'||su==='S'){rows=n<=5?1:2;ys=rows===1?[(yTop+yBot)/2+10]:[yTop+38,yBot-14]}else{rows=n<=3?1:n<=6?2:3;ys=rows===1?[(yTop+yBot)/2]:rows===2?[yTop+30,yBot-30]:[yTop+16,(yTop+yBot)/2,yBot-16]}
+ let s='',left=n;for(let r=0;r<rows;r++){const c=Math.ceil(left/(rows-r));left-=c;const sp=Math.min(44,184/c);for(let i=0;i<c;i++){const x=150+(i-(c-1)/2)*sp;s+=EMB[su](x,ys[r],k)}}return s}
+function ace(su){const hx=150,hy=232;let e='';
+ if(su==='T')e=item('T',hx,hy,0,1.15);if(su==='S')e=item('S',hx,hy,0,1.35);if(su==='K')e=G('translate(150 200)',kalashaE(1.45))+ln('M134,190 Q110,250 104,330 M166,190 Q190,250 196,330','#cfe8ff',2.4,'opacity=".9"');if(su==='M')e=G('translate(150 196)',coinE(2.1));
+ return glow(150,190,70,'gGlow',.8)+e+limb('M238,268 L196,250 L154,234','#e9b080',10)+ln('M168,241 l3,-8',GOLD,2.6)+`<ellipse cx="152" cy="233" rx="7" ry="6" fill="#e9b080" stroke="${OL}"/>`+curlcloud(240,268,1.3)}
+
+/* per-card scenes: [suit][n] -> extra drawing (figures) ; may replace pips */
+const FIG={
+T:[
+ ()=>'',
+ ()=>man(96,'T',{h:150,arms:[{e:[34,-150],h:[38,-120]},{e:[-20,-146],h:[-6,-130]}]}),
+ ()=>man(92,'T',{h:150})+birds(3,33,180,250,250,290,2,4),
+ ()=>`<path d="M60 250 Q150 290 240 250" stroke="${GOLD}" stroke-width="3" fill="none"/>`+[...Array(9)].map((_,i)=>`<circle cx="${f(70+i*20)}" cy="${f(258+Math.sin(i/8*Math.PI)*14)}" r="4" fill="${i%2?'#f08a2a':'#f7c23b'}"/>`).join('')+woman(120,'T',{h:120,arms:BOTHUP})+man(180,'T',{flip:true,h:124,arms:BOTHUP}),
+ ()=>[60,240,150].map(x=>item('T',x,372,0,.5)).join('')+man(100,'T',{h:130,legs:'stride',arms:UP('T',.55)})+man(200,'T',{flip:true,h:130,legs:'stride',turban:'#6a3a8a',arms:UP('T',.55)}),
+ ()=>horse(148,412,.62,{cloth:'#c8343c'})+`<circle cx="${148+50*.62}" cy="${412-96*.62}" r="7" fill="none" stroke="#3d7a3a" stroke-width="3"/>`+man(146,'T',{y:412-86*.62+120*.5,h:130,legs:'ride',arms:[{e:[34,-150],h:[46,-136]},{e:[-6,-150],h:[26,-136]}]}),
+ ()=>hills(380,'#c08048',75,40)+man(146,'T',{y:372,h:134,legs:'stride',arms:[{e:[40,-160],h:[54,-170],it:'T',k:.6,r:30},{e:[-18,-150],h:[-28,-160]}]}),
+ ()=>'',
+ ()=>man(124,'T',{h:140,arms:[{e:[34,-150],h:[40,-126],it:'T',k:.6},{e:[-14,-140],h:[-12,-114]}],over:ln('M-12,-232 Q2,-238 16,-230','#fbf6ea',4)}),
+ ()=>[...Array(10)].map((_,i)=>item('T',f(120+i*3),f(300-i*1.5),f(30+i*3),.5)).join('')+man(150,'T',{h:130,legs:'stride',arms:[{e:[32,-170],h:[30,-196]},{e:[-6,-160],h:[18,-190]}]}),
+ (c)=>man(150,'T',{h:236,crown:'turban',mous:0,arms:UP('T',.8),scarf:SU.T.sash}),
+ ()=>horse(146,404,.9)+man(142,'T',{y:404-86*.9+120*.72,h:188,legs:'ride',arms:UP('T',.8)}),
+ ()=>chhatra(150,90,.9)+takht(150,404,150)+bolster(90,388)+woman(150,'T',{y:388,h:220,legs:'seated',crown:'veil',arms:UP('T',.8)})+bird(230,110,6,'#3a1a10'),
+ ()=>chhatra(150,84,.9)+takht(150,404,150)+bolster(90,388)+man(150,'T',{y:388,h:224,legs:'seated',beard:'#2a1a10',dress:'robe',robe:SU.T.robe,arms:UP('T',.8)}),
+],
+K:[
+ ()=>'',
+ ()=>man(110,'K',{h:132,arms:[{e:[32,-150],h:[44,-140],it:'K',k:.45},{e:[-14,-142],h:[-14,-116]}]})+woman(190,'K',{flip:true,h:126,arms:[{e:[32,-150],h:[44,-140],it:'K',k:.45},{e:[-14,-142],h:[-14,-116]}]})+glow(150,276,16,'gGlowP',1),
+ ()=>[100,150,200].map((x,i)=>woman(x,'K',{h:116,flip:i===2,veil:['#5a9ad0','#e05a8a','#f2c230'][i],arms:UP('K',.45)})).join(''),
+ ()=>mtree(92,404,.7,'#1f4a2a','#2a5e34',null,84)+[150,180,210].map(x=>G(`translate(${x} 392)`,kalashaE(.5))).join('')+man(120,'K',{y:404,h:150,legs:'seated',arms:FOLD})+curlcloud(226,96,.8)+limb('M214,100 L196,112','#e9b080',7)+G('translate(190 118)',kalashaE(.5)),
+ ()=>[[96,400,110],[118,406,-100],[204,404,96]].map(([x,y,r])=>G(`translate(${x} ${y}) rotate(${r})`,kalashaE(.55))+ln(`M${x},${y} q10,10 30,12`,'#6a9ac8',3)).join('')+G('translate(222 300)',kalashaE(.5))+G('translate(248 306)',kalashaE(.5))+woman(156,'K',{h:132,veil:'#3a3a5a',lower:'#3a3a5a',top:'#3a3a5a',arms:FACE}),
+ ()=>god(118,404,86,{halo:false,skin:'#d9a07a',crown:'hairf',lower:'#2a6ab0',arms:[{e:[30,-150],h:[44,-150],it:'K',k:.5},{e:[-14,-142],h:[-14,-116]}]})+god(176,404,78,{flip:true,g:'f',halo:false,skin:'#f0cfae',crown:'hairf',lower:'#e05a8a',top:'#e05a8a'}),
+ ()=>[[70,120],[120,96],[176,96],[228,120],[86,190],[150,170],[214,190]].map(([x,y])=>curlcloud(x,y+24,.5)+G(`translate(${x} ${y+8})`,kalashaE(.5))).join('')+man(150,'K',{h:118,arms:[{e:[34,-170],h:[40,-196]},{e:[-14,-142],h:[-14,-116]}]}),
+ ()=>crescent(232,80,9,'#fbf6ea')+man(186,'K',{h:118,legs:'stride',arms:[{e:[34,-142],h:[40,-112],it:'T',k:.5},{e:[-14,-142],h:[-10,-118]}]}),
+ ()=>takht(150,404,120)+man(150,'K',{y:388,h:160,legs:'seated',mous:1,arms:FOLD}),
+ ()=>`<path d="M40 250 A120 110 0 0 1 260 250" fill="none" stroke="#e05a5a" stroke-width="4" opacity=".7"/><path d="M46 252 A114 104 0 0 1 254 252" fill="none" stroke="#f2c230" stroke-width="4" opacity=".7"/><path d="M52 254 A108 98 0 0 1 248 254" fill="none" stroke="#4aa06a" stroke-width="4" opacity=".7"/><path d="M58 256 A102 92 0 0 1 242 256" fill="none" stroke="#3a7ab8" stroke-width="4" opacity=".7"/>`+man(112,'K',{h:124,arms:BOTHUP})+woman(160,'K',{h:118,arms:BOTHUP})+god(206,404,64,{halo:false,skin:'#d9a07a',crown:'hairf',lower:'#2a6ab0',arms:BOTHUP})+god(234,404,60,{flip:true,g:'f',halo:false,skin:'#f0cfae',crown:'hairf',lower:'#e05a8a',top:'#e05a8a',arms:BOTHUP}),
+ ()=>man(150,'K',{h:236,mous:0,arms:[{e:[38,-160],h:[54,-170],it:'K',k:.7},{e:[-18,-142],h:[-14,-116]}],scarf:SU.K.sash})+`<g transform="translate(${150+56*.9} ${404-196*.9})">${''}</g>`,
+ ()=>horse(146,404,.9,{cloth:'#2a6ab0'})+man(142,'K',{y:404-86*.9+120*.72,h:188,legs:'ride',arms:[{e:[38,-160],h:[56,-170],it:'K',k:.6},{e:[-6,-150],h:[26,-136]}]}),
+ ()=>takht(150,404,150)+bolster(90,388)+woman(150,'K',{y:388,h:220,legs:'seated',arms:[{e:[38,-150],h:[52,-160],it:'K',k:.6},{e:[-14,-142],h:[10,-124]}]})+swan(232,404,.7,{flip:true}),
+ ()=>chhatra(150,84,.9)+takht(150,404,150)+bolster(90,388)+man(150,'K',{y:388,h:224,legs:'seated',beard:'#2a1a10',dress:'robe',robe:SU.K.robe,arms:[{e:[38,-150],h:[52,-160],it:'K',k:.6},{e:[-14,-142],h:[10,-124]}]}),
+],
+S:[
+ ()=>'',
+ ()=>water(330,424,'#6a7ab0','#d9e0f4')+takht(150,404,90,'#8a7a9a')+woman(150,'S',{y:388,h:170,legs:'seated',arms:[{e:[30,-150],h:[10,-166],it:'S',k:.7,r:-30},{e:[-8,-150],h:[16,-168],it:'S',k:.7,r:28}],over:ln('M-8,-222 L18,-220','#fbf6ea',5)}),
+ ()=>darkcloud(80,70,1.2,'#6a6480')+darkcloud(220,64,1.1,'#6a6480')+rainL(80,93,'#dfe4f4',.6)+G('translate(150 236)',`<path d="M0,40 C-70,-10 -40,-70 0,-34 C40,-70 70,-10 0,40Z" fill="#e05a8a" stroke="${OL}" stroke-width="1.2"/>`)+item('S',150,300,0,1.05)+item('S',118,296,-30,1)+item('S',182,296,30,1),
+ ()=>fill('M60 404 V370 H240 V404Z','#8a7a6a',.8)+`<rect x="60" y="370" width="180" height="4" fill="${GOLD}"/>`+man(232,'S',{y:368,h:170,rot:-90,mous:0,arms:[{e:[30,-150],h:[16,-176]},{e:[-4,-150],h:[16,-178]}]})+item('S',150,330,90,.9)+[90,150,210].map(x=>item('S',x,230,0,.6)).join(''),
+ ()=>man(118,'S',{h:140,legs:'stride',arms:[{e:[34,-150],h:[40,-124],it:'S',k:.6},{e:[-14,-150],h:[-10,-128],it:'S',k:.6}]})+man(216,'S',{flip:true,h:96,legs:'stride',turban:'#6a6a6a'})+man(246,'S',{flip:true,h:90,legs:'stride',turban:'#8a5a5a'})+item('S',160,392,70,.6)+item('S',176,398,100,.6)+item('S',150,404,84,.6),
+ ()=>water(330,424,'#6a7ab0','#d9e0f4')+fill('M80 372 Q150 392 226 372 L214 392 Q150 404 92 392Z','#8a5a2a',.9)+[100,114,128,172,186,200].map(x=>item('S',x,368,0,.5)).join('')+god(156,384,84,{halo:false,g:'f',legs:'seated',skin:'#f0cfae',crown:'veil',veil:'#4a3a6a',lower:'#4a3a6a',top:'#4a3a6a'})+man(208,'S',{y:384,h:90,arms:[{e:[30,-150],h:[34,-176],it:'gada',k:1.3,r:200},{e:[-14,-142],h:[-10,-170]}]}),
+ ()=>man(142,'S',{h:140,legs:'stride',arms:[{e:[30,-150],h:[40,-128]},{e:[-10,-150],h:[20,-150]}]})+[0,1,2,3,4].map(i=>item('S',f(160+i*4),f(318-i*2),f(60+i*6),.55)).join('')+item('S',62,396,-6,.7)+item('S',82,396,6,.7),
+ ()=>[56,76,96,206,226,246,116,186].map((x,i)=>item('S',x,i<6?396:404,i%2?6:-6,.75)).join('')+woman(150,'S',{h:140,veil:'#9a8ac0',arms:[{e:[30,-150],h:[8,-126]},{e:[-6,-150],h:[10,-124]}],over:ln('M-8,-222 L18,-220','#fbf6ea',5)+ln('M-20,-160 Q4,-150 30,-160 M-20,-140 Q4,-130 30,-140 M-18,-120 Q4,-110 28,-120','#c9a24a',2)}),
+ ()=>grad(26,424,'#3a3458','#6a5a84')+[...Array(9)].map((_,i)=>item('S',150,96+i*20,90,.75)).join('')+fill('M40 404 V368 H260 V404Z','#8a6a5a',.8)+fill('M40 372 H260 V360 H40Z','#f3ead8',.6)+man(150,'S',{y:366,h:150,legs:'seated',mous:0,arms:FACE}),
+ ()=>grad(26,330,'#2a2440','#e9a06a')+rect(330,424,'#6a5a6a')+man(240,'S',{y:376,h:180,rot:-90,mous:0,turban:'#4a3a6a'})+[...Array(10)].map((_,i)=>item('S',f(56+i*21),346,0,.6)).join(''),
+ ()=>man(150,'S',{h:236,mous:0,arms:UP('S',.8),scarf:SU.S.sash})+birds(5,101,170,80,250,140,3,6,'#4a3a6a'),
+ ()=>horse(146,404,.9,{cloth:'#6a5a8a'})+man(142,'S',{y:404-86*.9+120*.72,h:188,legs:'ride',arms:UP('S',.8)})+birds(4,111,40,60,120,120,3,5,'#4a3a6a'),
+ ()=>takht(150,404,150)+bolster(90,388)+woman(150,'S',{y:388,h:220,legs:'seated',arms:UP('S',.8)})+bird(230,96,6,'#4a3a6a'),
+ ()=>chhatra(150,84,.9)+takht(150,404,150)+bolster(90,388)+man(150,'S',{y:388,h:224,legs:'seated',beard:'#2a1a10',dress:'robe',robe:SU.S.robe,arms:UP('S',.8)}),
+],
+M:[
+ ()=>fill('M120 330 V270 Q150 240 180 270 V330 H170 V276 Q150 256 130 276 V330Z','#e2a05a',.8)+ln('M150,404 Q140,370 150,330','#d8c69a',14),
+ ()=>water(372,424,'#5a8ab8','#e6f0fa')+man(150,'M',{h:140,arms:[{e:[38,-150],h:[52,-162],it:'M',k:.6},{e:[-14,-150],h:[-28,-162],it:'M',k:.6}]})+lemni(150,214,1.8,GOLD),
+ ()=>fill('M180 404 V300 Q216 262 252 300 V404Z','#d8c69a',.8)+fill('M196 404 V312 Q216 288 236 312 V404Z','#8a6a4a',.6)+man(110,'M',{h:132,arms:[{e:[34,-170],h:[48,-186],it:'hammer'},{e:[-14,-142],h:[-14,-116]}]})+woman(160,'M',{h:120,flip:true}),
+ ()=>takht(150,404,110)+man(150,'M',{y:388,h:170,legs:'seated',arms:[{e:[30,-150],h:[14,-160],it:'M',k:.55},{e:[-4,-150],h:[14,-162]}],over:G('translate(2 -262)',coinE(.6))})+G('translate(108 410)',coinE(.5))+G('translate(196 410)',coinE(.5)),
+ ()=>grad(26,424,'#cfd6e2','#eef1f4')+fill('M150 330 V140 Q190 90 230 140 V330Z','#e2a05a',.8)+fill('M162 300 V150 Q190 112 218 150 V300Z','#f7d77a',.6)+pips('M',5,140,290)+dots(70,101,30,420,['#ffffff'],1.4)+rect(380,424,'#fbfbfb')+man(70,'M',{h:114,legs:'stride',lower:'#6a6a6a',turban:'#8a8a8a',arms:[{e:[30,-146],h:[34,-116],it:'gada',k:.9,r:180},{e:[-14,-142],h:[-12,-116]}]})+woman(112,'M',{h:108,legs:'stride',veil:'#6a6a7a',lower:'#6a6a7a',top:'#6a6a7a'}),
+ ()=>man(140,'M',{h:150,dress:'robe',robe:SU.M.robe,arms:[{e:[38,-170],h:[44,-196],it:'scales',k:.8},{e:[-10,-150],h:[24,-140],it:'coins',k:.7}]})+man(214,'M',{flip:true,h:110,legs:'kneel',lower:'#8a7a6a',turban:'#8a7a6a',arms:[{e:[30,-150],h:[48,-150]},{e:[-6,-150],h:[44,-146]}]}),
+ ()=>mtree(204,404,.9,'#2f5a2a','#3d6e34',null,107)+[[176,262],[200,240],[226,262],[190,290],[220,296],[204,272],[184,236]].map(([x,y])=>G(`translate(${x} ${y})`,coinE(.5))).join('')+man(108,'M',{h:140,arms:[{e:[32,-150],h:[38,-130],it:'hoe',k:1},{e:[-14,-142],h:[-12,-116]}]}),
+ ()=>fill('M150 404 V376 H252 V404Z','#8a5a2a',.8)+[[174,370],[198,370],[222,370],[246,370]].map(([x,y])=>G(`translate(${x} ${y})`,coinE(.45))).join('')+man(110,'M',{y:404,h:150,legs:'seated',arms:[{e:[36,-150],h:[56,-148],it:'hammer'},{e:[-8,-146],h:[40,-142],it:'M',k:.5}]}),
+ ()=>woman(140,'M',{h:150,dress:'skirt',lower:'#c8b25a',top:'#c8b25a',arms:[{e:[38,-170],h:[50,-184],it:'parrot',k:1.1},{e:[-14,-142],h:[-14,-116]}]})+mtree(232,404,.8,'#2f5a2a','#3d6e34','#f2c230',108),
+ ()=>pavilion(150,330,.8,'#f3ead8')+man(90,'M',{y:404,h:150,legs:'seated',beard:'#eae6dc',mous:1,dress:'robe',robe:SU.M.robe})+man(160,'M',{h:132,flip:true})+woman(206,'M',{h:124,flip:true})+god(238,404,66,{flip:true,halo:false,skin:'#d9a07a',crown:'hairf',lower:'#3d7a3a'}),
+ ()=>man(150,'M',{h:236,mous:0,arms:[{e:[38,-160],h:[54,-170],it:'M',k:.9},{e:[-18,-142],h:[-14,-116]}],scarf:SU.M.sash}),
+ ()=>horse(146,404,.9,{col:'#8a5a3a',cloth:'#3d7a3a'})+man(142,'M',{y:404-86*.9+120*.72,h:188,legs:'ride',arms:[{e:[38,-160],h:[56,-170],it:'M',k:.8},{e:[-6,-150],h:[26,-136]}]}),
+ ()=>takht(150,404,150)+bolster(90,388)+woman(150,'M',{y:388,h:220,legs:'seated',arms:[{e:[30,-150],h:[24,-140],it:'M',k:.8},{e:[-8,-142],h:[14,-130]}]})+mouse(60,404,.8),
+ ()=>chhatra(150,84,.9)+takht(150,404,150)+bolster(90,388)+man(150,'M',{y:388,h:224,legs:'seated',beard:'#2a1a10',dress:'robe',robe:SU.M.robe,arms:[{e:[38,-150],h:[52,-160],it:'M',k:.8},{e:[-14,-142],h:[10,-124],it:'K',k:.4}]})+bull(238,404,.55,{flip:true}),
+]};
+function lemni(x,y,s,col){return `<path transform="translate(${x} ${y}) scale(${s})" d="M0,0 C-3,-6 -10,-6 -10,0 C-10,6 -3,6 0,0 C3,-6 10,-6 10,0 C10,6 3,6 0,0Z" fill="none" stroke="${col}" stroke-width="1.6"/>`}
+const MIN={
+T:[['A spark of inspiration and new creative fire. Seize the idea while it burns.','Delays, a lack of drive, or a spark you let go out.','A divine hand reaches from a cloud holding the trident of Shiva above a desert fort at dawn.',['spark','inspiration','potential']],
+ ['Planning and bold vision; deciding where your fire goes next.','Fear of the unknown, or plans that never leave the drawing board.','A young lord stands holding a trident, looking out over the land he might set out across.',['planning','vision','decision']],
+ ['Expansion and foresight; your efforts are starting to travel.','Obstacles and delays; waiting for ships that have not yet come in.','A man stands with his trident planted, watching birds cross the evening plain toward the horizon.',['expansion','foresight','progress']],
+ ['Celebration, homecoming and harmony; a milestone worth marking.','Tension at home, or a celebration postponed.','A couple raise their arms beneath a marigold garland strung between the tridents: a festival evening.',['celebration','home','harmony']],
+ ['Competition, friction and clashing egos; healthy rivalry can sharpen you.','Avoiding conflict, or a quarrel that has turned inward.','Two young men spar with tridents raised in the village square, more contest than war.',['conflict','competition','friction']],
+ ['Victory and public recognition; you are being seen.','Pride before a fall, or success that feels hollow.','A rider wearing a victory garland returns at sunset, trident held high.',['victory','recognition','pride']],
+ ['Standing your ground; defending what you believe in against the odds.','Feeling overwhelmed, or giving up a position worth holding.','A warrior on a ridge braces his trident against unseen challengers below.',['courage','defence','perseverance']],
+ ['Swift action, news and momentum; things are moving fast.','Delays, frustration, energy scattered in every direction.','Eight tridents fly together across the sky over a river: messages and events in motion.',['speed','news','momentum']],
+ ['Resilience and a last stand; you are tested, but nearly through.','Exhaustion, paranoia, or refusing help when you need it.','A wounded guard with a bandaged brow leans on his trident, still watching the gate.',['resilience','persistence','boundaries']],
+ ['A heavy load: duty, burden and too much responsibility.','Setting down what is not yours to carry; delegating.','At dusk a man stoops under a bundle of ten tridents, carrying them home alone.',['burden','duty','overload']],
+ ['Enthusiasm, curiosity and a message of adventure; a fresh creative start.','Hesitation, scattered energy, or all ideas and no follow-through.','A young prince in saffron raises the trident toward the rising sun.',['enthusiasm','discovery','free spirit']],
+ ['Daring action, passion and adventure, charging toward the goal.','Recklessness, haste and a temper that burns out quickly.','A rider on a white horse gallops across the red desert with trident held high.',['action','adventure','impulse']],
+ ['Warmth, confidence and magnetic determination.','Jealousy, insecurity or a fiery temper.','A queen in saffron sits on her throne, trident raised, radiant and unafraid.',['confidence','warmth','courage']],
+ ['Visionary leadership; a natural leader who inspires others to act.','Impulsiveness, arrogance, or ruling by force of personality.','A bearded king sits under the royal parasol holding the trident: fire mastered and directed.',['leadership','vision','boldness']]],
+K:[['New love, compassion and emotional renewal; the heart overflows.','Blocked feelings, emptiness, or love held back.','A divine hand from a cloud holds the sacred kalasha, water pouring from both sides into the river below.',['love','compassion','new feelings']],
+ ['Partnership, mutual attraction and a meeting of hearts.','Imbalance in a relationship, or a bond broken.','A man and a woman offer each other a kalasha in a palace garden at dusk, a soft glow between them.',['partnership','attraction','unity']],
+ ['Friendship, celebration and community; joy shared.','Gossip, overindulgence, or a friend who has drifted away.','Three friends raise their pots together in a dance through the harvest fields.',['friendship','celebration','community']],
+ ['Contemplation, apathy and re-evaluation; not noticing what is offered.','New awareness, and accepting the gift at last.','A man sits under a tree with folded arms while a hand from a cloud offers a fourth pot he does not see.',['contemplation','apathy','reflection']],
+ ['Loss, regret and grief; dwelling on what has spilled.','Acceptance, forgiveness and turning toward what remains.','A woman in grey covers her face before three spilled pots, not yet seeing the two still standing behind her.',['grief','regret','loss']],
+ ['Nostalgia, innocence and kindness remembered from childhood.','Living in the past, or naive expectations.','In an old courtyard a boy offers a girl a pot of flowers, six pots resting in the wall niches behind them.',['nostalgia','innocence','kindness']],
+ ['Many choices, fantasies and wishful thinking; not every dream is real.','Clarity returns and a real choice is made.','A man gazes at seven pots floating on clouds, each one a different dream.',['choices','illusion','fantasy']],
+ ['Walking away to seek something deeper; leaving the familiar behind.','Fear of change, or drifting without purpose.','Under a crescent moon a traveller leaves eight pots stacked behind him and walks on toward the hills.',['departure','seeking','withdrawal']],
+ ['Contentment and a wish fulfilled; emotional satisfaction.','Smugness, or wanting more than you need.','A well-fed man sits on his takht with folded arms, nine pots arranged behind him.',['contentment','wishes','satisfaction']],
+ ['Lasting happiness, family harmony and love fulfilled.','Disconnection at home, or values out of line.','A family raise their arms beneath a rainbow on the ghats while two children dance.',['harmony','family','happiness']],
+ ['A creative or emotional message; intuition and tender beginnings.','Emotional immaturity, or creative block.','A young prince in blue lifts a kalasha by the river, ready to receive what comes.',['intuition','messages','creativity']],
+ ['Romance, charm and following the heart; an offer of love.','Moodiness, unrealistic dreams, or a promise not kept.','A rider in blue carries the kalasha carefully on his white horse along the river.',['romance','charm','idealism']],
+ ['Compassion, intuition and emotional security; the deep listener.','Over-giving, codependence, or losing yourself in others\' feelings.','A queen in blue sits beside the water with her kalasha, a swan at her feet.',['compassion','intuition','care']],
+ ['Emotional balance, diplomacy and calm wisdom.','Moodiness, manipulation, or feelings bottled up.','A bearded king sits under the parasol holding the kalasha steady: feeling mastered with kindness.',['balance','diplomacy','calm']]],
+S:[['Clarity, a breakthrough and the truth cutting through.','Confusion, or a truth used harshly.','A divine hand from a cloud lifts a gleaming sword above the windswept peaks.',['clarity','truth','breakthrough']],
+ ['A stalemate or difficult choice; avoiding what must be decided.','Information overload, or the blindfold finally coming off.','A blindfolded woman sits by the water with two swords crossed over her heart.',['stalemate','indecision','choice']],
+ ['Heartbreak, sorrow and painful truth.','Recovery, forgiveness and releasing the hurt.','A heart pierced by three swords under storm clouds and rain.',['heartbreak','sorrow','grief']],
+ ['Rest, recovery and contemplation; a necessary pause.','Restlessness, burnout, or refusing to stop.','A warrior lies at rest on a stone bier in a quiet temple chamber, one sword laid beneath him and three hanging on the wall.',['rest','recovery','retreat']],
+ ['Conflict and a hollow victory; winning at any cost.','Reconciliation, or walking away from the fight.','A man gathers swords while two defeated figures walk away across the ridge.',['conflict','defeat','tension']],
+ ['Transition and moving on; leaving rough waters for calmer ones.','Resistance to change, or unfinished business.','A ferryman poles a boat with a veiled passenger and six swords across the river.',['transition','moving on','passage']],
+ ['Strategy, stealth or deception; getting away with something.','Coming clean, or a plan exposed.','A man slips out of the night camp with five swords under his arm, leaving two behind.',['strategy','stealth','deception']],
+ ['Feeling trapped and powerless, though the trap is partly in the mind.','Release, self-acceptance and a new perspective.','A bound, blindfolded woman stands within a ring of eight swords, though no one is guarding her.',['restriction','fear','self-imposed limits']],
+ ['Anxiety, worry and sleepless nights.','Hope returning; reaching out for help.','A man sits up in bed at night with his face in his hands as nine swords hang in the dark.',['anxiety','worry','nightmares']],
+ ['A painful ending and rock bottom; but the dawn is coming.','Recovery and regeneration; the worst is over.','A man lies on the ground beside ten swords planted in a row, as dawn breaks behind the hills.',['endings','rock bottom','release']],
+ ['Curiosity, new ideas and a quick, alert mind.','Gossip, all talk and no action, or a careless tongue.','A young prince raises his sword into the wind as birds scatter.',['curiosity','ideas','vigilance']],
+ ['Ambition and fast action, charging straight for the goal.','Impulsiveness, aggression, or rushing in unprepared.','A rider in violet charges into the wind with sword raised.',['ambition','drive','speed']],
+ ['Clear thinking, honesty and independence.','Coldness, bitterness, or truth used as a weapon.','A queen in violet sits upright with her sword raised, clear-eyed and direct.',['clarity','honesty','independence']],
+ ['Intellect, authority and the power of truth.','Manipulation, cruelty, or abuse of power.','A bearded king under the parasol holds the sword of judgement upright.',['intellect','authority','truth']]],
+M:[['A new opportunity for prosperity, health or work; a seed of abundance.','A missed opportunity, or poor planning.','A divine hand from a cloud offers a golden coin above a garden path leading through an arched gate.',['opportunity','prosperity','new venture']],
+ ['Balance and adaptability; juggling priorities with ease.','Overcommitment and dropped balls.','A young man juggles two golden coins linked by an endless loop, boats rising and falling on the water behind.',['balance','adaptability','juggling']],
+ ['Teamwork, craftsmanship and recognition for skilled work.','Disharmony, or work that falls short.','A stonemason with his hammer discusses the temple arch with a patron.',['teamwork','craft','collaboration']],
+ ['Security, saving and control; holding on tight.','Greed, or learning to let go.','A merchant sits clutching one coin to his chest, another on his crown and two under his feet.',['security','saving','control']],
+ ['Hardship, loss and feeling left out in the cold.','Recovery, and help that was there all along.','Two poor travellers trudge through the snow past a warmly lit temple window bearing five coins.',['hardship','poverty','isolation']],
+ ['Generosity and fair exchange; giving and receiving.','Strings attached, debt, or one-sided giving.','A merchant holding scales gives coins to a kneeling man.',['generosity','charity','sharing']],
+ ['Patience and long-term investment; waiting for the harvest.','Impatience, or effort with little reward.','A farmer leans on his hoe and studies a tree whose fruit is golden coins.',['patience','investment','growth']],
+ ['Skill, diligence and steady mastery.','Perfectionism, or losing focus.','A craftsman sits hammering out coins at his bench, finished ones lined up beside him.',['diligence','mastery','skill']],
+ ['Abundance, independence and well-earned luxury.','Overwork, or living for appearances.','A lady in gold stands in her garden with a parrot on her hand, nine coins hanging in the trees.',['abundance','luxury','self-sufficiency']],
+ ['Wealth, legacy and family security across generations.','Financial loss, or a family dispute over inheritance.','An elder sits before the family pavilion with his son, daughter-in-law and grandchild beneath ten coins.',['legacy','family','wealth']],
+ ['Ambition, study and a new practical opportunity.','Procrastination, or learning without doing.','A young prince in green holds up a golden coin, studying it in the morning light.',['study','ambition','manifestation']],
+ ['Hard work, routine and reliability; slow and steady.','Stagnation, boredom, or laziness.','A rider on a sturdy brown horse carries the coin at a steady walk through the fields.',['reliability','routine','hard work']],
+ ['Nurturing, practical care and comfort at home.','Self-neglect, or work-life imbalance.','A queen in green sits with a coin in her lap, a little mouse of plenty at her feet.',['nurture','practicality','comfort']],
+ ['Wealth, security and leadership in the material world.','Materialism, stubbornness, or greed.','A bearded king under the parasol holds coin and kalasha, a white bull resting beside the throne.',['wealth','security','discipline']]]};
+
+/* ---------- varied settings for the Minor Arcana ---------- */
+const TOD={dawn:['#f2b9a6','#fbeedd'],day:['#b9d4e8','#f6f1e2'],noon:['#f4d27a','#fbf0cf'],dusk:['#c9604a','#f6c48a'],night:['#2e2a5a','#7a6a9e'],storm:['#6e6880','#c9c2cc']};
+function skyT(tod,seed,y1=330){const [a,b]=TOD[tod];let s=grad(26,y1,a,b);
+ if(tod==='dawn')s+=sunDisc(70,y1-60,11,'#f7a531');
+ if(tod==='day')s+=sunDisc(214,84,10,'#f7c23b')+curlcloud(80,96,.6)+curlcloud(196,150,.45);
+ if(tod==='noon')s+=sunDisc(150,74,13,'#f7b23b');
+ if(tod==='dusk')s+=sunDisc(226,y1-50,13,'#e8603a')+birds(4,seed,60,90,160,140,2.5,4.5,'#5a1a1a');
+ if(tod==='night')s+=stars(40,seed,y1-30)+crescent(222,74,10,'#fbf3d6');
+ if(tod==='storm')s+=darkcloud(70,70,1.1,'#56506a')+darkcloud(210,60,1.2,'#56506a')+rainL(60,seed,'#eef0f6',.5);
+ return s}
+const ST={
+ desert:(tod,sd)=>skyT(tod,sd)+fort(300,mix('#e8b06a',TOD[tod][0],.25),sd)+`<path d="M26 330 Q90 300 150 322 T274 314 V424 H26Z" fill="#e2b06a"/><path d="M26 368 Q110 340 190 362 T274 356 V424 H26Z" fill="#d49a52"/>`+dots(18,sd,340,420,['#b9803a']),
+ ghat:(tod,sd)=>skyT(tod,sd)+`<path d="M196 300 V214 Q220 160 244 214 V300Z" fill="#e2a05a" stroke="${OL}" stroke-width=".8"/>`+ln('M220,160 V146',GOLD,1.6)+pavilion(70,300,.55)+rect(300,396,'#e2d2a6')+[316,336,356,376].map(y=>ln(`M26,${y} H274`,'#bfa878',1)).join('')+water(396,424,'#3a7ab8','#d6ecfa'),
+ peaks:(tod,sd)=>skyT(tod,sd)+peak(70,330,150,150,mix('#a49cb8',TOD[tod][0],.3))+peak(222,330,170,190,mix('#948cac',TOD[tod][0],.3))+peak(150,330,120,90,'#b8b0c8')+rect(330,424,'#bab2c2')+dots(24,sd,336,420,['#9a92aa'])+[0,1,2].map(i=>ln(`M${40+i*60},${110+i*40} q40,-10 80,0 t60,0`,'#fbf8ff',1.2,'opacity=".7"')).join(''),
+ fields:(tod,sd)=>skyT(tod,sd,300)+hills(300,'#8aa04a',sd,24)+mtree(56,300,.6,'#2f5a2a','#3d6e34','#f2c230',sd)+mtree(244,300,.55,'#2f5a2a','#3d6e34','#f2c230',sd+1)+rect(300,424,'#9ab45a')+[316,334,354,376,400].map((y,i)=>ln(`M26,${y} Q150,${y-6} 274,${y}`,i%2?'#7a9a3a':'#c9b45a',2)).join(''),
+ courtyard:(tod,sd,acc='#b8402c')=>skyT(tod,sd,120)+wall(100,330,acc)+[74,150,226].map(x=>archWin(x,300,40,110,shade(acc,.62))+`<rect x="${x-20}" y="300" width="40" height="4" fill="${GOLD}"/>`).join('')+fill('M26 100 H274 V112 H26Z',GOLD,.6)+[50,100,150,200,250].map(x=>`<path d="M${x-10},100 Q${x},86 ${x+10},100Z" fill="${acc}" stroke="${OL}" stroke-width=".6"/>`).join('')+floor(330),
+ garden:(tod,sd)=>skyT(tod,sd,300)+pavilion(150,300,.7)+[44,80,220,256].map(x=>cypress(x,300,70)).join('')+rect(300,424,'#6a9a3a')+`<path d="M138 300 L162 300 L190 424 L110 424Z" fill="#6aaad8" stroke="#f3ead8" stroke-width="1.4"/>`+flowers(30,sd,310,420)+[[70,330],[230,330]].map(([x,y])=>`<rect x="${x-26}" y="${y}" width="52" height="16" fill="#4a8a3a" stroke="${GOLD}" stroke-width="1"/>`).join(''),
+ night:(tod,sd)=>skyT('night',sd)+hills(330,'#3a3460',sd,40)+rect(340,424,'#4a4268')+dots(20,sd,350,420,['#6a5a8a']),
+ forest:(tod,sd)=>skyT(tod,sd,320)+[40,82,124,176,218,260].map((x,i)=>mtree(x,330-i%2*10,.7+i%3*.1,'#1f4a2a','#2a5e34',i%2?'#f08cab':null,sd+i)).join('')+rect(320,424,'#4f7a3a')+flowers(20,sd,330,420),
+ storm:(tod,sd)=>skyT('storm',sd)+hills(330,'#7a7a8a',sd,30)+rect(334,424,'#8a8696')+bolt(236,36,.4),
+ interior:(tod,sd,acc='#c0442e')=>wall(26,330,acc)+fill('M100 250 V130 Q150 90 200 130 V250Z','#3a2a1a',.8)+`<path d="M104 250 V132 Q150 96 196 132 V250Z" fill="url(#jaali)" opacity=".9"/>`+glow(150,180,60,'gGlow',.5)+[60,240].map(x=>ln(`M${x},26 V60`,GOLD,1)+item('lamp',x,72,0,1.3)).join('')+`<rect x="26" y="330" width="248" height="94" fill="url(#carpet)"/><path d="M26 330H274" stroke="${GOLD}" stroke-width="3"/>`,
+ lake:(tod,sd)=>skyT(tod,sd,290)+hills(290,'#6a8a9a',sd,26)+water(290,384,tod==='night'?'#3a3a7a':'#4a86b8','#d6ecfa')+pavilion(206,330,.45)+fill('M170 332 H242 V338 H170Z','#d8c69a',.6)+pad(60,330)+lotusF(64,324,.7)+pad(120,360)+lotusF(124,354,.7,'#fbf6ea')+`<path d="M26 384 Q150 374 274 386 V424 H26Z" fill="#d8c69a"/>`+dots(14,sd,392,420,['#b9a678']),
+ village:(tod,sd)=>skyT(tod,sd,320)+[50,108,196,250].map((x,i)=>fill(`M${x-24},320 V${284-i%2*8} H${x+24} V320Z`,'#d9a87a',.8)+fill(`M${x-30},${286-i%2*8} L${x},${256-i%2*8} L${x+30},${286-i%2*8}Z`,'#a8783a',.8)+`<rect x="${x-6}" y="${300-i%2*4}" width="12" height="20" fill="#6a3a1a"/>`).join('')+mtree(150,320,.55,'#2f5a2a','#3d6e34',null,sd)+rect(320,424,'#d8b87a')+dots(20,sd,330,420,['#b9965a']),
+};
+const shift=(str,dx,dy)=>G(`translate(${dx} ${dy})`,str);
+/* emblem arrangements */
+function lay(su,n,how){const k={T:.46,K:.6,S:.48,M:.7}[su],E=(x,y,kk=k,r=0)=>r?G(`rotate(${r} ${f(x)} ${f(y)})`,EMB[su](x,y,kk)):EMB[su](x,y,kk);let s='';
+ const tall=su==='T'||su==='S';
+ if(how==='sky')return pips(su,n);
+ if(how==='arc'){for(let i=0;i<n;i++){const a=Math.PI*(1.12+.76*i/Math.max(1,n-1));s+=E(150+Math.cos(a)*100,250+Math.sin(a)*120,k*.9)}return s}
+ if(how==='circle'){for(let i=0;i<n;i++){const a=-Math.PI/2+i*Math.PI*2/n;s+=E(150+Math.cos(a)*62,176+Math.sin(a)*58,k*.85)}return s}
+ if(how==='fan'){for(let i=0;i<n;i++){const a=-60+120*i/Math.max(1,n-1);s+=G(`rotate(${f(a)} 150 300)`,E(150,tall?190:150,k))}return s}
+ if(how==='diag'){for(let i=0;i<n;i++)s+=E(60+i*(180/Math.max(1,n-1)),100+i*(120/Math.max(1,n-1)),k,tall?-35:0);return s}
+ if(how==='back'){const y=tall?300:318;for(let i=0;i<n;i++)s+=E(46+i*(208/Math.max(1,n-1)),y,k*.85);return s}
+ if(how==='wall'){if(tall){const pairs=Math.ceil(n/2);for(let p=0;p<pairs;p++){const x=150+(p-(pairs-1)/2)*58;s+=E(x,200,k,-24);if(p*2+1<n)s+=E(x,200,k,24)}return s}
+  const per=Math.min(5,n),rows=Math.ceil(n/per);let c=0;for(let r=0;r<rows;r++)for(let i=0;i<per&&c<n;i++,c++){const x=150+(i-(Math.min(per,n-r*per)-1)/2)*44,y=150+r*60;s+=archWin(x,y+20,32,48,'#7a3a1a')+E(x,y+4,k*.8)}return s}
+ if(how==='shelf'){const per=Math.min(5,n),rows=Math.ceil(n/per);let c=0;for(let r=0;r<rows;r++){const y=170+r*62;s+=fill(`M46 ${y+12} H254 V${y+18} H46Z`,'#7a4a2a',.6);const m=Math.min(per,n-c);for(let i=0;i<m;i++,c++)s+=E(150+(i-(m-1)/2)*42,tall?y-24:y-4,k*.8)}return s}
+ if(how==='tree'){s+=mtree(150,330,1.5,'#2f5a2a','#3d6e34',null,77);const r=rng(n*13);for(let i=0;i<n;i++){const a=r()*Math.PI*2,d=10+r()*44;s+=E(150+Math.cos(a)*d*1.3,150+Math.sin(a)*d*.8,k*.75)}return s}
+ if(how==='stack'){let c=0,row=0;while(c<n){const m=Math.min(4-row,n-c);for(let i=0;i<m;i++,c++)s+=E(70+(i-(m-1)/2)*34,232-row*(tall?40:30),k*.8);row++;if(row>3)break}return s}
+ return pips(su,n)}
+/* setting, time of day, emblem count, arrangement */
+const SPEC={
+T:[['desert','dawn'],['courtyard','day',2,'wall'],['desert','dusk',3,'sky'],['village','dusk',4,'back'],['village','noon',0],['desert','dusk',6,'arc'],['peaks','day',6,'fan'],['lake','day',-1],['courtyard','night',8,'back'],['fields','dusk',0],['desert','dawn'],['desert','noon'],['interior'],['courtyard','day']],
+K:[['lake','day'],['garden','dusk',0],['fields','noon',0],['forest','day',0],['storm','storm',0],['courtyard','day',6,'wall'],['night','night',0],['peaks','night',8,'stack'],['interior','',9,'arc'],['ghat','day',10,'sky'],['lake','dawn'],['ghat','dusk'],['lake','night'],['lake','dusk']],
+S:[['peaks','dawn'],['night','night',0],['storm','storm',0],['interior','',0],['peaks','dusk',0],['lake','dawn',0],['night','night',0],['storm','storm',0],['night','night',0],['peaks','dawn',0],['peaks','day'],['storm','storm'],['courtyard','day'],['peaks','noon']],
+M:[['garden','day'],['lake','day',0],['courtyard','day',3,'wall'],['village','noon',0],['night','night',0],['village','day',6,'arc'],['fields','day',0],['interior','',8,'shelf'],['garden','noon',9,'tree'],['courtyard','dusk',10,'circle'],['fields','dawn'],['fields','dusk'],['garden','day'],['courtyard','noon']]};
+const ACC={T:'#b8402c',K:'#2a6a9a',S:'#6a5a8a',M:'#5a7a3a'};
+function minorScene(su,n){const sp=SPEC[su][n],seed={T:300,K:400,S:500,M:600}[su]+n*7;
+ let s=sp[0]==='courtyard'||sp[0]==='interior'?ST[sp[0]](sp[1]||'day',seed,ACC[su]):ST[sp[0]](sp[1],seed);
+ if(n===0)return s+FIG[su][0]()+ace(su);
+ if(n<10){const c=sp[2];
+  if(c===-1)return s+[...Array(8)].map((_,i)=>item('T',f(64+i*24),f(130+i*14),-55,.46)).join('');
+  if(c>0)s+=lay(su,c,sp[3])}
+ return s+FIG[su][n]()}
+
+/* ---------- frame & back ---------- */
+const DIG=["०","१","२","३","४","५","६","७","८","९"];
+const devNum=n=>String(n).split('').map(d=>DIG[d]).join('');
+function frame(inner,corner,c){const cs=corner.length>2?13:19,L=c.dev.length+c.tr.length,dsz=L>22?15:L>15?17:20,tsz=L>22?10.5:12,same=false;
+ return `<svg viewBox="0 0 300 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${c.tr}: ${c.en}">
+<rect width="300" height="500" rx="16" fill="#f6eedc"/><rect x="8" y="8" width="284" height="484" rx="11" fill="url(#border)"/><rect x="16" y="16" width="268" height="468" rx="7" fill="#f6eedc"/>
+<rect x="22" y="22" width="256" height="406" fill="#ecdcb8"/><rect x="26" y="26" width="248" height="398" fill="url(#spandrel)"/>
+<g clip-path="url(#arch)">${inner}<rect x="26" y="26" width="248" height="398" filter="url(#grit)" opacity=".3"/><rect x="26" y="26" width="248" height="398" fill="url(#gVig)" opacity=".35"/></g>
+<path d="M36 424V172C36 124 70 104 104 88C130 76 144 62 150 42C156 62 170 76 196 88C230 104 264 124 264 172V424" fill="none" stroke="${C.crimson}" stroke-width="3"/><path d="M41 424V174C41 128 74 110 106 94C131 82 145 70 150 54C155 70 169 82 194 94C226 110 259 128 259 174V424" fill="none" stroke="${C.khaki}" stroke-width="1"/>
+<circle cx="150" cy="40" r="4" fill="${C.crimson}"/>
+<text x="44" y="62" font-family="${DEV}" font-size="${cs}" fill="${C.crimson}">${corner}</text><text x="256" y="62" text-anchor="end" font-family="${DEV}" font-size="${cs}" fill="${C.crimson}">${corner}</text>
+<rect x="22" y="428" width="256" height="50" fill="#f6eedc"/><path d="M22 428H278" stroke="${C.crimson}" stroke-width="2"/>
+<text x="150" y="${same?451:448}" text-anchor="middle" font-family="${DEV}" font-size="${dsz}" fill="#6a1420">${c.dev} <tspan font-family="Alegreya Sans,sans-serif" font-size="${tsz}" font-weight="700" fill="#3a2418">${c.tr}</tspan></text>
+<text x="150" y="${same?467:462}" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-style="italic" font-size="11" fill="#8a4a2a">“${c.en}”</text>
+${same?'':`<text x="150" y="474" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-size="9" fill="#9a7a4a">${c.west}</text>`}</svg>`}
+function cardBack(){let sp='';const turns=5.5,N=440;for(let i=0;i<=N;i++){const t=i/N,a=t*turns*Math.PI*2-Math.PI/2,r=58+t*58;sp+=(i?'L':'M')+f(150+Math.cos(a)*r)+','+f(250+Math.sin(a)*r*1.18)+' '}
+ return `<svg viewBox="0 0 300 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Card back: Om with a spiral"><rect width="300" height="500" rx="16" fill="#f6eedc"/><rect x="8" y="8" width="284" height="484" rx="11" fill="url(#border)"/><rect x="16" y="16" width="268" height="468" rx="7" fill="#f3e6c8"/><rect x="26" y="26" width="248" height="448" rx="4" fill="none" stroke="${C.crimson}" stroke-width="1.4"/>${glow(150,250,110,'gGlow',.45)}<path d="${sp}" fill="none" stroke="${C.saffron}" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><text x="150" y="284" text-anchor="middle" font-family="${DEV}" font-size="96" fill="${C.crimson}">ॐ</text><text x="150" y="452" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-size="9" letter-spacing="1" fill="#8a5a2a">Diya’s Tarot</text><rect x="16" y="16" width="268" height="468" filter="url(#grit)" opacity=".2"/></svg>`}
+
+/* ---------- deck ---------- */
+const BACK=cardBack();
+const CARDS=[{back:1,group:'M0',dev:'ॐ',tr:'Om',en:'The primordial sound',label:'Card back',world:'Om, the sound everything begins from',keys:['simple','sacred','reversible'],up:'A crimson Om at the centre of a saffron spiral on cream card stock, inside a gilt border, with the deck’s name at the foot.',rv:'The design reads the same either way up, so a reversed card never gives itself away from the back.',tie:'The spiral opens outward from the Om like sound spreading from its source.'}];
+MAJ.forEach((m,i)=>CARDS.push({group:'MA',corner:devNum(i),dev:m[0],tr:m[1],en:m[2],west:m[3],world:m[4],keys:m[5],up:m[6],rv:m[7],tie:m[8],draw:MJ[i],sub:m[2]===m[3]?m[3]:m[2]+' · '+m[3],num:(i===0?'0':i)+' · Major Arcana',label:m[1]+' · '+m[2]}));
+for(const su of ['T','K','S','M']){const S_=SU[su],PL={T:['Trident','Tridents'],K:['Sacred Pot','Sacred Pots'],S:['Sword','Swords'],M:['Coin','Coins']}[su];MIN[su].forEach((m,n)=>{const nm=NUM[n],court=n>=10;
+ CARDS.push({group:su,corner:court?CORNER[n-10]:devNum(n+1),dev:nm[0]+' '+S_.dev,tr:nm[1]+' '+S_.tr,en:court?nm[2]+' of '+PL[1]:nm[2]+' '+(n?PL[1]:PL[0]),west:nm[3]+' of '+S_.west,world:S_.en+' · '+S_.el,keys:m[3],up:m[0],rv:m[1],tie:m[2],draw:()=>minorScene(su,n),sub:nm[3]+' of '+S_.west,num:S_.tr+' · '+S_.el,label:nm[1]+' '+S_.tr})})}
+const cache={};
+const get=k=>{if(cache[k])return cache[k];const c=CARDS[k];let v;try{v=c.back?BACK:frame(c.draw(),c.corner,c)}catch(e){console.error('card',k,e);v=frame('',c.corner||'',c)}return cache[k]=v};
+
+/* ---------- UI ---------- */
+const $=id=>document.getElementById(id);
+const GROUPS=[['MA','प्रधान','Major Arcana','22'],['T','त्रिशूल','Triśūla','wands'],['K','कलश','Kalaśa','cups'],['S','खड्ग','Khaḍga','swords'],['M','मुद्रा','Mudrā','pentacles']];
+let group='MA',cur=1,reversed=false;
+$('tabs').innerHTML=GROUPS.map(g=>`<button data-g="${g[0]}" aria-pressed="${g[0]===group}"><b>${g[1]}</b>${g[2]} <small>${g[3]}</small></button>`).join('');
+$('back').innerHTML=BACK;
+const io=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const b=e.target;b.querySelector('.t').innerHTML=get(+b.dataset.k);io.unobserve(b)}}),{root:null,rootMargin:'200px'}):null;
+function buildRow(){const row=$('row');row.innerHTML='';
+ const ks=CARDS.map((c,k)=>k).filter(k=>CARDS[k].group===group||(group==='MA'&&CARDS[k].back));
+ $('stripTitle').textContent=GROUPS.find(g=>g[0]===group)[2]+' · '+(ks.length-(group==='MA'?1:0))+' cards';
+ ks.forEach(k=>{const c=CARDS[k],b=document.createElement('button');b.className='thumb';b.dataset.k=k;b.innerHTML='<div class="t"></div>';const sp=document.createElement('span');sp.textContent=c.label;b.append(sp);b.onclick=()=>{reversed=false;render(k)};row.append(b);if(io)io.observe(b);else b.querySelector('.t').innerHTML=get(k)});
+ return ks}
+let order=buildRow();
+function setGroup(g,jump=true){group=g;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));order=buildRow();if(jump){reversed=false;render(order.find(k=>!CARDS[k].back))}}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setGroup(b.dataset.g)};
+function render(k,animate=true){
+ cur=k;const c=CARDS[k];
+ if(c.group!==group&&!c.back)setGroup(c.group,false);
+ $('num').textContent=c.back?'Card back':c.num;
+ $('title').innerHTML='';$('title').append(c.dev);const sp=document.createElement('span');sp.textContent=c.tr;$('title').append(sp);
+ $('world').textContent=c.back?c.world:'“'+c.en+'”'+(c.en===c.west?'':' · '+c.west)+(c.group==='MA'?' · '+c.world:'');
+ $('tie').innerHTML='<b>'+(c.back?'Made for you':'The scene')+'</b>';$('tie').append(c.tie);
+ $('up').textContent=c.up;$('rv').textContent=c.rv;
+ $('upBox').querySelector('h3').textContent=c.back?'The design':'Upright';$('rvBox').querySelector('h3').textContent=c.back?'Reversible':'Reversed';
+ $('keys').innerHTML='';c.keys.forEach(t=>{const li=document.createElement('li');li.textContent=t;$('keys').append(li)});
+ const fl=$('flip'),show=()=>{$('frontInner').innerHTML=get(cur);setRev();fl.classList.add('show')};
+ if(animate&&fl.classList.contains('show')){fl.classList.remove('show');setTimeout(show,380)}else show();
+ const row=$('row');document.querySelectorAll('.thumb').forEach(t=>t.setAttribute('aria-current',+t.dataset.k===cur));
+ const th=row.querySelector(`.thumb[data-k="${cur}"]`);if(th)row.scrollTo({left:th.offsetLeft-row.clientWidth/2+48,behavior:animate?'smooth':'auto'});
+}
+function setRev(){$('front').classList.toggle('rev',reversed&&!CARDS[cur].back);$('rev').setAttribute('aria-pressed',reversed);$('upBox').classList.toggle('on',!reversed);$('rvBox').classList.toggle('on',reversed)}
+const step=d=>{reversed=false;const i=order.indexOf(cur);let j=i+d;if(j<0||j>=order.length){const gi=GROUPS.findIndex(g=>g[0]===group),ng=GROUPS[(gi+(d>0?1:GROUPS.length-1))%GROUPS.length][0];setGroup(ng,false);j=d>0?(order[0]&&CARDS[order[0]].back?1:0):order.length-1}render(order[j])};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('rev').onclick=()=>{reversed=!reversed;setRev()};
+$('draw').onclick=()=>{let k;do{k=1+Math.floor(Math.random()*78)}while(k===cur);reversed=Math.random()<.3;render(k)};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
+render(1,false);
+window.__deck={get,n:CARDS.length,meta:CARDS.map(c=>({group:c.group,tr:c.tr,west:c.west||''}))};
+
+}
+</script>
+</body>
+</html>
